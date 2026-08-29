@@ -19,9 +19,13 @@ yarn-error.log*
 # env files
 .env*
 
+# Design
+Design.md
+
 # vercel
 .vercel
 
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+DESIGN.md

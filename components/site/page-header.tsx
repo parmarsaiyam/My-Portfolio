@@ -6,7 +6,7 @@ export function PageHeader({
   title,
   lead,
   leadMaxWidth = "76ch",
-  titleMarginBottom = "20px",
+  titleMarginBottom = "22px",
 }: {
   emoji: string
   title: string

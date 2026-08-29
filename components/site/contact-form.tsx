@@ -13,7 +13,7 @@ export function ContactForm() {
 
   const send = () => {
     const subject = name ? `Portfolio enquiry from ${name}` : "Portfolio enquiry"
-    const body = message + (email ? `\n\n—\n${name}\n${email}` : "")
+    const body = message + (email ? `\n\n--\n${name}\n${email}` : "")
     window.location.href = `mailto:${TO}?subject=${encodeURIComponent(
       subject,
     )}&body=${encodeURIComponent(body)}`

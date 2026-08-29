@@ -11,8 +11,14 @@ export type OrbVariant =
   | "education"
   | "contact"
 
+/**
+ * Orb fills read from the `--glow-*` hues, never the `--blue`/`--purple`
+ * accents. Those accents are picked for text contrast, which in light mode
+ * makes them dark — building the ambient wash out of them turned the light
+ * theme grey. The glow hues stay bright in both themes.
+ */
 const glow = (color: string, pct: number, stop: number) =>
-  `radial-gradient(circle, color-mix(in srgb, var(--${color}) ${pct}%, transparent) 0%, transparent ${stop}%)`
+  `radial-gradient(circle, color-mix(in srgb, var(--glow-${color}) ${pct}%, transparent) 0%, transparent ${stop}%)`
 
 const VARIANTS: Record<OrbVariant, { className: string; background: string }[]> = {
   home: [

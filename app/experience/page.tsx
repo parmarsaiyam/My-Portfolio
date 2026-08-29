@@ -3,14 +3,14 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { PageShell } from "@/components/site/page-shell"
 import { PageHeader } from "@/components/site/page-header"
-import { RESUME_URL } from "@/components/site/site-config"
-import { ScrollReward } from "@/components/site/scroll-reward"
+import { getDocumentUrl } from "@/lib/cms/store"
+import { PageOutro } from "@/components/site/page-outro"
 import { CountUp } from "@/components/site/count-up"
 
 export const metadata: Metadata = {
   title: "Experience | Saiyam Parmar",
   description:
-    "Three years across EdTech and AI fintech — automation frameworks, performance gating in CI/CD, and solo product delivery.",
+    "Three years across EdTech and AI fintech: automation frameworks, performance gating in CI/CD, and solo product delivery.",
 }
 
 const accent = (color: string) => ({ "--accent-c": color }) as React.CSSProperties
@@ -46,13 +46,13 @@ const JOBS: Job[] = [
   {
     color: "var(--blue)",
     live: true,
-    dates: "Mar 2026 — Present",
+    dates: "Mar 2026 – Present",
     kind: { label: "Full-time", color: "var(--green)" },
     location: "Mumbai, India",
     role: "Analyst",
-    org: "Aithon Solutions — AI-driven fintech, alternative investment markets",
+    org: "Aithon Solutions, AI-driven fintech in alternative investment markets",
     summary:
-      "Single point of contact for product quality and performance across the company — and the person who built the tooling that makes it scale.",
+      "Single point of contact for product quality and performance across the company, and the person who built the tooling that makes it scale.",
     bullets: [
       <>
         Built a <strong>prompt-driven automation framework</strong>: an LLM interprets a
@@ -64,7 +64,7 @@ const JOBS: Job[] = [
         to commit time instead of the regression window.
       </>,
       <>
-        Own <strong>performance engineering end to end</strong> — k6 load, stress and soak profiles
+        Own <strong>performance engineering end to end</strong>: k6 load, stress and soak profiles
         at modelled peak concurrency, with p95/p99 and throughput budgets enforced in the pipeline.
       </>,
       <>
@@ -90,17 +90,17 @@ const JOBS: Job[] = [
   },
   {
     color: "var(--purple)",
-    dates: "Aug 2023 — Mar 2026",
+    dates: "Aug 2023 – Mar 2026",
     kind: { label: "Full-time", color: "var(--green)" },
     location: "Mumbai, India",
     role: "Senior QA Engineer",
-    org: "Zeus Learning Pvt. Ltd. — EdTech platforms at scale",
+    org: "Zeus Learning Pvt. Ltd., EdTech platforms at scale",
     summary:
       "Owned high-impact modules through to release sign-off and rebuilt the regression process around automation instead of headcount.",
     bullets: [
       <>
         Designed and maintained <strong>Playwright suites in TypeScript</strong> on the Page Object
-        Model — smoke and regression coverage of critical journeys, built for low maintenance.
+        Model, giving smoke and regression coverage of critical journeys with low maintenance.
       </>,
       <>
         Converted the high-risk repetitive manual flows into automation, cutting per-cycle effort
@@ -111,7 +111,7 @@ const JOBS: Job[] = [
         negative and edge cases, surfacing contract breaks before UI work began.
       </>,
       <>
-        Wrote Python utilities that generate large, relationally valid datasets — roughly{" "}
+        Wrote Python utilities that generate large, relationally valid datasets, cutting prep by roughly{" "}
         <strong>80% less test-data preparation</strong> and previously blocked bulk-processing
         scenarios unblocked.
       </>,
@@ -134,19 +134,19 @@ const JOBS: Job[] = [
   },
   {
     color: "var(--green)",
-    dates: "2024 — Present",
+    dates: "2024 – Present",
     kind: { label: "Freelance", color: "var(--amber)" },
     location: "Remote",
     role: "Independent Product Engineer",
     org: "Self-directed client work",
-    summary: "Full-cycle delivery for small businesses — the whole role, not a slice of it.",
+    summary: "Full-cycle delivery for small businesses. The whole role, not a slice of it.",
     bullets: [
       <>
         Shipped <strong>Kanchan Marble Arts</strong> solo: market research, requirements, UI/UX,
         build, testing, deployment and ongoing scaling.
       </>,
       <>
-        Ran it like a product — functional, regression, cross-browser, accessibility and usability
+        Ran it like a product: functional, regression, cross-browser, accessibility and usability
         passes before launch.
       </>,
     ],
@@ -154,7 +154,9 @@ const JOBS: Job[] = [
   },
 ]
 
-export default function ExperiencePage() {
+export default async function ExperiencePage() {
+  const resumeUrl = await getDocumentUrl("resume")
+
   return (
     <PageShell variant="experience">
       <main
@@ -165,7 +167,7 @@ export default function ExperiencePage() {
           title="Experience"
           lead={
             <>
-              Two teams, one pattern — take a piece of the product,{" "}
+              Two teams, one pattern: take a piece of the product,{" "}
               <span style={{ color: "var(--blue)", fontWeight: 600 }}>own it end to end</span>, ship
               it, and leave the system{" "}
               <span style={{ color: "var(--green)", fontWeight: 600 }}>
@@ -180,8 +182,8 @@ export default function ExperiencePage() {
           style={{
             display: "grid",
             gridTemplateColumns: "repeat(auto-fit, minmax(min(150px, 45%), 1fr))",
-            gap: "clamp(12px, 1.8vw, 16px)",
-            margin: "clamp(34px, 4.5vw, 50px) 0 clamp(40px, 5.5vw, 64px)",
+            gap: "clamp(13px, 1.98vw, 17.5px)",
+            margin: "clamp(37px, 4.95vw, 55px) 0 clamp(44px, 6.05vw, 70px)",
           }}
         >
           {STATS.map((s, i) => (
@@ -190,7 +192,7 @@ export default function ExperiencePage() {
               className="sp-statcard rv-scroll-s"
               style={{ ...accent(s.color), animationDelay: `${(i * 0.06).toFixed(2)}s` }}
             >
-              <i className={s.icon} style={{ fontSize: "22px", color: s.color }} />
+              <i className={s.icon} style={{ fontSize: "24px", color: s.color }} />
               <div className="sp-statnum">
                 {s.count !== undefined ? (
                   <CountUp to={s.count} suffix={s.suffix} />
@@ -203,7 +205,7 @@ export default function ExperiencePage() {
           ))}
         </div>
 
-        <div className="sp-sec-head sp-sec-head-sm" style={{ marginBottom: "clamp(24px, 3.5vw, 34px)" }}>
+        <div className="sp-sec-head sp-sec-head-sm" style={{ marginBottom: "clamp(26px, 3.85vw, 37px)" }}>
           <h2>Work History</h2>
           <span className="sp-sec-rule" />
         </div>
@@ -217,7 +219,7 @@ export default function ExperiencePage() {
               className="sp-job rv-scroll"
               style={{
                 ...accent(job.color),
-                marginBottom: i < JOBS.length - 1 ? "clamp(16px, 2.2vw, 22px)" : undefined,
+                marginBottom: i < JOBS.length - 1 ? "clamp(17.5px, 2.42vw, 24px)" : undefined,
               }}
             >
               <span
@@ -225,27 +227,27 @@ export default function ExperiencePage() {
                 className={`sp-job-dot${job.live ? " sp-job-dot-live" : ""}`}
               />
 
-              <div style={{ display: "flex", flexWrap: "wrap", gap: "9px", marginBottom: "16px" }}>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: "10px", marginBottom: "17.5px" }}>
                 <span className="sp-metapill">
-                  <i className="ph-fill ph-calendar-blank" style={{ fontSize: "13px" }} />
+                  <i className="ph-fill ph-calendar-blank" style={{ fontSize: "14.5px" }} />
                   {job.dates}
                 </span>
                 <span className="sp-metapill" style={accent(job.kind.color)}>
                   {job.kind.label}
                 </span>
                 <span className="sp-metaplain">
-                  <i className="ph-fill ph-map-pin" style={{ fontSize: "13px" }} />
+                  <i className="ph-fill ph-map-pin" style={{ fontSize: "14.5px" }} />
                   {job.location}
                 </span>
               </div>
 
               <h3>{job.role}</h3>
               <div className="sp-job-org">{job.org}</div>
-              <p style={{ fontSize: "15px", color: "var(--mute)", margin: "0 0 20px", maxWidth: "74ch" }}>
+              <p style={{ fontSize: "16.5px", color: "var(--mute)", margin: "0 0 20px", maxWidth: "74ch" }}>
                 {job.summary}
               </p>
 
-              <div style={{ display: "grid", gap: "12px", marginBottom: "22px" }}>
+              <div style={{ display: "grid", gap: "13px", marginBottom: "24px" }}>
                 {job.bullets.map((b, bi) => (
                   <div key={bi} className="sp-bullet">
                     <i className="ph-fill ph-check-circle" />
@@ -254,7 +256,7 @@ export default function ExperiencePage() {
                 ))}
               </div>
 
-              <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: "9px" }}>
                 {job.tags.map((t) => (
                   <span key={t} className="sp-tagpill">
                     {t}
@@ -267,9 +269,9 @@ export default function ExperiencePage() {
 
         <div className="sp-cta">
           <p>Want the one-page version?</p>
-          <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "10px" }}>
+          <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "11px" }}>
             <a
-              href={RESUME_URL}
+              href={resumeUrl ?? "#"}
               target="_blank"
               rel="noopener noreferrer"
               className="sp-btn sp-btn-primary"
@@ -284,15 +286,7 @@ export default function ExperiencePage() {
           </div>
         </div>
 
-        <ScrollReward
-          title="Three years, end to end"
-          body="You have now seen every role, every system and every number behind them. The projects page shows how the biggest of them was actually built."
-        >
-          <Link href="/projects" className="sp-btn sp-btn-primary">
-            See how it was built
-            <i className="ph ph-arrow-right" />
-          </Link>
-        </ScrollReward>
+        <PageOutro current="/experience" />
       </main>
     </PageShell>
   )

@@ -26,6 +26,21 @@
   --color-text: var(--ink);
   --color-accent: var(--blue);
 
+  /* Ambient wash hues, deliberately separate from the accents above.
+     The accents are tuned for *contrast against the ground* — in light mode
+     that forces them dark and desaturated, and every orb, aurora and halo
+     built from them came out as muddy grey rather than light. These are tuned
+     for *luminosity* instead, and stay bright in both themes. */
+  --glow-blue: #38bdf8;
+  --glow-purple: #c084fc;
+  --glow-green: #4ade80;
+  --glow-amber: #fbbf24;
+  --glow-orange: #fb923c;
+  --glow-rose: #fb7185;
+
+  /* Page ground. Dark carries a single flat field; light adds a wash. */
+  --bg-image: none;
+
   /* Foreground for solid accent fills (buttons, tiles) */
   --on-accent: #06121c;
   --on-accent-green: #062b12;
@@ -62,20 +77,42 @@
    foreground — #06121c on #0284c7 was dark-on-dark.
    ------------------------------------------------------------------------ */
 :root[data-theme="light"] {
-  --bg: #f4f4f2;
+  /* Near-white rather than the old warm grey — the grey ground was what made
+     white cards vanish into it and left the whole theme looking washed. */
+  --bg: #fcfcfd;
   --card: #ffffff;
-  --card2: #ebebe8;
-  --chip: rgba(0, 0, 0, .055);
-  --rule: rgba(0, 0, 0, .13);
-  --ink: #0f0f11;
-  --mute: #4b4b53;
-  --faint: #6b6b73;
-  --blue: #0369a1;
-  --purple: #6b21a8;
-  --green: #15803d;
-  --amber: #92600a;
+  --card2: #f4f4f6;
+  --chip: rgba(9, 9, 11, .05);
+  --rule: rgba(9, 9, 11, .10);
+  --ink: #09090b;
+  --mute: #52525b;
+  --faint: #71717a;
+
+  /* Text-safe accents: every one of these clears 4.5:1 on the card white, so
+     they can be used for body-sized text and not just decoration. */
+  --blue: #0284c7;
+  --purple: #7e22ce;
+  --green: #047857;
+  --amber: #b45309;
   --orange: #c2410c;
   --rose: #be123c;
+
+  /* Wash hues stay bright here. Light mode needs *more* saturation in the
+     ambient layer than dark, not less: a pale tint on white reads as almost
+     nothing until it is pushed. */
+  --glow-blue: #38bdf8;
+  --glow-purple: #a855f7;
+  --glow-green: #34d399;
+  --glow-amber: #fbbf24;
+  --glow-orange: #fb923c;
+  --glow-rose: #fb7185;
+
+  /* One cool wash falling from the top edge, and a whisper of warmth far
+     down-right. Kept deliberately thin — a broad saturated field is what makes
+     a light theme look cheap; the depth here comes from the card shadows. */
+  --bg-image:
+    radial-gradient(100% 42% at 50% 0%, rgba(56, 189, 248, .085), transparent 68%),
+    radial-gradient(70% 40% at 92% 96%, rgba(168, 85, 247, .05), transparent 70%);
 
   --on-accent: #ffffff;
   --on-accent-green: #ffffff;
@@ -86,19 +123,27 @@
   --tile-green: var(--green);
   --tile-amber: var(--amber);
   --tile-rose: var(--rose);
-  --tile-neutral: #1c1c20;
+  --tile-neutral: #18181b;
   --on-tile: #fff;
   --on-tile-green: #fff;
   --on-tile-amber: #fff;
   --on-tile-neutral: #fff;
 
-  --shadow-card: 0 1px 2px rgba(15, 15, 17, .05), 0 10px 28px -14px rgba(15, 15, 17, .14);
-  --shadow-lift: 0 2px 4px rgba(15, 15, 17, .06), 0 18px 40px -16px rgba(15, 15, 17, .20);
+  /* Three-stop shadows with a faint blue cast. A single grey drop shadow is
+     the other half of why the old light theme read as cheap. */
+  --shadow-card:
+    0 1px 2px rgba(9, 9, 11, .04),
+    0 4px 12px -4px rgba(9, 9, 11, .06),
+    0 16px 40px -20px rgba(37, 99, 235, .14);
+  --shadow-lift:
+    0 2px 4px rgba(9, 9, 11, .05),
+    0 8px 20px -6px rgba(9, 9, 11, .08),
+    0 28px 60px -24px rgba(37, 99, 235, .22);
 
-  --orb-opacity: .45;
-  --halo-opacity: .32;
-  --aura-opacity: .35;
-  --grain-opacity: .02;
+  --orb-opacity: .5;
+  --halo-opacity: .5;
+  --aura-opacity: .5;
+  --grain-opacity: .022;
 }
 
 /* ==========================================================================
@@ -110,11 +155,15 @@ html {
 
 body {
   margin: 0;
-  background: var(--bg);
+  background-color: var(--bg);
+  background-image: var(--bg-image);
+  background-attachment: fixed;
   color: var(--ink);
-  font-family: var(--font-inter), "Inter", system-ui, sans-serif;
-  font-size: 15px;
-  line-height: 1.7;
+  font-family: var(--font-sans), "Plus Jakarta Sans", ui-sans-serif, system-ui,
+    -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 17px;
+  line-height: 1.65;
+  font-feature-settings: "ss01", "cv11";
   -webkit-font-smoothing: antialiased;
   transition: background .45s ease, color .45s ease;
 }
@@ -208,21 +257,21 @@ a:hover {
 
 .sp-orb-1 {
   top: -20%; left: -6%; width: 60vw; height: 60vw;
-  background: radial-gradient(circle, color-mix(in srgb, var(--blue) 18%, transparent) 0%, transparent 62%);
+  background: radial-gradient(circle, color-mix(in srgb, var(--glow-blue) 18%, transparent) 0%, transparent 62%);
   filter: blur(70px);
   animation: orb1 36s ease-in-out infinite;
 }
 
 .sp-orb-2 {
   top: 26%; right: -14%; width: 52vw; height: 52vw;
-  background: radial-gradient(circle, color-mix(in srgb, var(--purple) 15%, transparent) 0%, transparent 64%);
+  background: radial-gradient(circle, color-mix(in srgb, var(--glow-purple) 15%, transparent) 0%, transparent 64%);
   filter: blur(80px);
   animation: orb2 46s ease-in-out infinite;
 }
 
 .sp-orb-3 {
   bottom: -16%; left: 26%; width: 48vw; height: 48vw;
-  background: radial-gradient(circle, color-mix(in srgb, var(--green) 11%, transparent) 0%, transparent 66%);
+  background: radial-gradient(circle, color-mix(in srgb, var(--glow-green) 11%, transparent) 0%, transparent 66%);
   filter: blur(80px);
   animation: orb3 54s ease-in-out infinite;
 }
@@ -230,28 +279,45 @@ a:hover {
 .sp-content { position: relative; z-index: 1; }
 
 .sp-wrap {
-  max-width: 1240px;
+  max-width: 1078px;
   margin: 0 auto;
-  padding-left: clamp(22px, 5vw, 72px);
-  padding-right: clamp(22px, 5vw, 72px);
+  padding-left: clamp(24px, 5.5vw, 48px);
+  padding-right: clamp(24px, 5.5vw, 48px);
 }
 
 /* Vertical rhythm. Kept here rather than inline on each page so the whole
    site's breathing room is one edit. */
 /* The hero owns the first screen. 68px is the sticky bar's height, so the
    content centres in exactly the space left below it. */
+/* The reader lands on the hero and sees nothing else. 64px is the sticky bar,
+   so the content centres in exactly the space left below it. `svh` not `dvh`:
+   a mobile browser's collapsing address bar must not resize this mid-scroll. */
 .sp-hero {
   display: flex;
   align-items: center;
-  min-height: calc(100dvh - 68px);
-  padding-top: clamp(24px, 3vw, 48px);
-  padding-bottom: clamp(32px, 4vw, 64px);
+  min-height: calc(100svh - 70px);
+  padding-top: clamp(44px, 5.5vw, 79px);
+  padding-bottom: clamp(53px, 6.6vw, 97px);
 }
 
 .sp-hero > * { width: 100%; }
-.sp-page    { padding-top: clamp(56px, 7vw, 104px); padding-bottom: clamp(80px, 9vw, 132px); }
-.sp-section { padding-bottom: clamp(76px, 9vw, 140px); }
-.sp-section-tight { padding-bottom: clamp(64px, 8vw, 120px); }
+
+/* The home column is narrower than the site container. A measure this short is
+   what makes the reference read as considered rather than sprawling — at the
+   full 1240px the hero copy ran to ~110 characters a line. */
+/* The hero runs a little wider than the body sections: it owns a whole screen
+   and its copy column collapses at the narrower measure. */
+.sp-wrap-narrow.sp-hero { max-width: 1078px; }
+
+.sp-wrap-narrow {
+  max-width: 986px;
+  margin: 0 auto;
+  padding-left: clamp(24px, 5.5vw, 44px);
+  padding-right: clamp(24px, 5.5vw, 44px);
+}
+.sp-page    { padding-top: clamp(26px, 3.2vw, 44px); padding-bottom: clamp(88px, 10vw, 150px); }
+.sp-section { padding-bottom: clamp(80px, 9vw, 140px); }
+.sp-section-tight { padding-bottom: clamp(68px, 7.6vw, 118px); }
 
 /* ==========================================================================
    Nav
@@ -262,8 +328,8 @@ a:hover {
   z-index: 50;
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 14px clamp(18px, 4vw, 56px);
+  gap: 13px;
+  padding: 15.5px clamp(20px, 4.4vw, 62px);
   background: color-mix(in srgb, var(--bg) 78%, transparent);
   backdrop-filter: blur(22px);
   -webkit-backdrop-filter: blur(22px);
@@ -272,7 +338,7 @@ a:hover {
 
 .sp-brand {
   margin-right: auto;
-  font-size: 19px;
+  font-size: 21px;
   font-weight: 700;
   letter-spacing: -0.03em;
   white-space: nowrap;
@@ -288,9 +354,9 @@ a:hover {
 }
 
 .sp-navlink {
-  padding: 8px 16px;
-  border-radius: 11px;
-  font-size: 14.5px;
+  padding: 9px 17.5px;
+  border-radius: 12px;
+  font-size: 16px;
   font-weight: 500;
   border: 1px solid transparent;
   color: var(--mute);
@@ -309,18 +375,18 @@ a:hover {
 
 .sp-navsep {
   width: 1px;
-  height: 22px;
+  height: 24px;
   background: var(--rule);
-  margin: 0 10px;
+  margin: 0 11px;
 }
 
 .sp-theme-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
-  font-size: 19px;
+  width: 35px;
+  height: 35px;
+  font-size: 21px;
   color: var(--amber);
   background: none;
   border: none;
@@ -336,10 +402,10 @@ a:hover {
 .sp-btn {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
-  padding: 12px 22px;
-  border-radius: 999px;
-  font-size: 14px;
+  gap: 10px;
+  padding: 13px 24px;
+  border-radius: 1099px;
+  font-size: 15.5px;
   transition: opacity .2s ease, color .2s ease, border-color .2s ease;
 }
 
@@ -370,13 +436,15 @@ a:hover {
   display: flex;
   align-items: center;
   gap: 24px;
-  margin-bottom: clamp(24px, 3.5vw, 36px);
+  margin-bottom: clamp(31px, 4.4vw, 48px);
 }
 
 .sp-sec-head h2 {
-  font-size: clamp(26px, 3.8vw, 42px);
-  font-weight: 800;
-  letter-spacing: -0.04em;
+  font-family: var(--font-display), var(--font-sans), system-ui, sans-serif;
+  font-size: clamp(22px, 2.42vw, 26px);
+  /* Cal Sans ships one weight; anything heavier here is a synthesised bold. */
+  font-weight: 400;
+  letter-spacing: -0.02em;
   margin: 0;
   white-space: nowrap;
 }
@@ -390,70 +458,48 @@ a:hover {
 /* ==========================================================================
    Pills / chips / tags
    ========================================================================== */
+/* A flat 10%-alpha tint of the accent, no border and no shadow. The previous
+   gradient-plus-bevel treatment was the single loudest thing on the page. */
 .sp-pill {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
-  padding: 10px 17px;
-  border-radius: 13px;
-  background:
-    linear-gradient(
-      140deg,
-      color-mix(in srgb, var(--accent-c) 26%, transparent),
-      color-mix(in srgb, var(--accent-c) 9%, transparent)
-    );
-  border: 1px solid color-mix(in srgb, var(--accent-c) 45%, transparent);
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, #fff 16%, transparent),
-    0 6px 18px -12px color-mix(in srgb, var(--accent-c) 70%, transparent);
-  font-size: 11.5px;
-  font-weight: 800;
-  letter-spacing: .09em;
-  text-transform: uppercase;
-  color: color-mix(in srgb, var(--accent-c) 82%, var(--ink));
-  transition: transform .25s cubic-bezier(.2, .7, .2, 1), box-shadow .25s ease;
-}
-
-@media (hover: hover) {
-  .sp-pill:hover {
-    transform: translateY(-2px);
-    box-shadow:
-      inset 0 1px 0 color-mix(in srgb, #fff 22%, transparent),
-      0 10px 24px -12px color-mix(in srgb, var(--accent-c) 85%, transparent);
-  }
-}
-
-/* The status chip leads the row, so it carries a little more weight */
-.sp-pill-status {
-  padding-left: 16px;
-  background:
-    linear-gradient(
-      140deg,
-      color-mix(in srgb, var(--accent-c) 34%, transparent),
-      color-mix(in srgb, var(--accent-c) 12%, transparent)
-    );
-  border-color: color-mix(in srgb, var(--accent-c) 58%, transparent);
-}
-
-.sp-kicker {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 5px 13px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--accent-c) 14%, transparent);
-  border: 1px solid color-mix(in srgb, var(--accent-c) 30%, transparent);
-  font-size: 11px;
+  gap: 7.5px;
+  padding: 5.5px 13px;
+  border-radius: 1099px;
+  background: color-mix(in srgb, var(--accent-c) 12%, transparent);
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: .1em;
   text-transform: uppercase;
   color: var(--accent-c);
-  margin-bottom: 16px;
+  transition: background .25s ease;
+}
+
+@media (hover: hover) {
+  .sp-pill:hover { background: color-mix(in srgb, var(--accent-c) 20%, transparent); }
+}
+
+.sp-pill-status { padding-left: 11px; }
+
+.sp-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 7.5px;
+  padding: 5.5px 14.5px;
+  border-radius: 1099px;
+  background: color-mix(in srgb, var(--accent-c) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent-c) 30%, transparent);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--accent-c);
+  margin-bottom: 17.5px;
 }
 
 .sp-tag {
-  padding: 5px 12px;
-  border-radius: 999px;
+  padding: 4.5px 11px;
+  border-radius: 1099px;
   background: var(--chip);
   border: 1px solid var(--rule);
   font-size: 12px;
@@ -463,27 +509,27 @@ a:hover {
 .sp-tag-more { color: var(--faint); }
 
 .sp-chip {
-  padding: 8px 16px;
-  border-radius: 999px;
+  padding: 6.5px 14.5px;
+  border-radius: 1099px;
   background: var(--card2);
   border: 1px solid var(--rule);
-  font-size: 13.5px;
+  font-size: 13px;
   color: var(--mute);
 }
 
 .sp-blip {
   position: relative;
-  width: 8px;
-  height: 8px;
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
   background: var(--accent-c);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-c) 22%, transparent);
+  box-shadow: 0 0 0 3.3px color-mix(in srgb, var(--accent-c) 22%, transparent);
 }
 
 .sp-blip::after {
   content: "";
   position: absolute;
-  inset: -3px;
+  inset: -3.3px;
   border-radius: 50%;
   background: color-mix(in srgb, var(--accent-c) 45%, transparent);
   animation: blip 2.2s ease-in-out infinite;
@@ -496,15 +542,15 @@ a:hover {
 
 /* Inline highlight marks in the hero copy */
 .sp-mark {
-  padding: 2px 9px;
-  border-radius: 8px;
+  padding: 2px 10px;
+  border-radius: 9px;
   background: color-mix(in srgb, var(--accent-c) 15%, transparent);
   color: var(--accent-c);
 }
 
 .sp-mark-plain {
-  padding: 2px 8px;
-  border-radius: 7px;
+  padding: 2px 9px;
+  border-radius: 7.5px;
   background: var(--chip);
   box-shadow: inset 0 0 0 1px var(--rule);
   color: var(--ink);
@@ -517,11 +563,11 @@ a:hover {
 .sp-pcard {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
-  gap: clamp(24px, 3.2vw, 40px);
+  grid-template-columns: repeat(auto-fit, minmax(min(330px, 100%), 1fr));
+  gap: clamp(24px, 3.08vw, 37px);
   align-items: center;
-  padding: clamp(26px, 3.2vw, 40px);
-  border-radius: 24px;
+  padding: clamp(22px, 2.64vw, 33px);
+  border-radius: 22px;
   background: var(--card);
   border: 1px solid var(--rule);
   box-shadow: var(--shadow-card);
@@ -535,16 +581,17 @@ a:hover {
 }
 
 .sp-pcard h3 {
-  font-size: clamp(23px, 3.2vw, 36px);
-  font-weight: 700;
-  letter-spacing: -0.035em;
-  line-height: 1.08;
-  margin: 0 0 14px;
+  font-family: var(--font-display), var(--font-sans), system-ui, sans-serif;
+  font-size: clamp(18.5px, 2.09vw, 22px);
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  line-height: 1.18;
+  margin: 0 0 13px;
 }
 
 .sp-pcard p {
   margin: 0 0 20px;
-  font-size: 15.5px;
+  font-size: 16px;
   color: var(--mute);
   max-width: 48ch;
 }
@@ -553,16 +600,19 @@ a:hover {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 52px;
-  height: 52px;
-  border-radius: 13px;
-  font-size: 24px;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  font-size: 21px;
 }
 
 .sp-shot {
   position: relative;
-  aspect-ratio: 16 / 11;
-  border-radius: 16px;
+  /* Every project frame on the site is 16/9 and every project image is fitted
+     with `contain`, so a graphic is never cropped — whatever its own ratio, it
+     letterboxes against the card surface instead of losing its edges. */
+  aspect-ratio: 16 / 9;
+  border-radius: 17.5px;
   overflow: hidden;
   background: var(--card2);
   border: 1px solid var(--rule);
@@ -578,19 +628,19 @@ a:hover {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  padding: 20px;
+  gap: 11px;
+  padding: 22px;
   text-align: center;
   background-image:
     linear-gradient(color-mix(in srgb, var(--rule) 75%, transparent) 1px, transparent 1px),
     linear-gradient(90deg, color-mix(in srgb, var(--rule) 75%, transparent) 1px, transparent 1px);
-  background-size: 22px 22px;
+  background-size: 24px 24px;
 }
 
-.sp-slot i { font-size: 30px; color: var(--faint); }
+.sp-slot i { font-size: 33px; color: var(--faint); }
 
 .sp-slot span {
-  font-size: 12.5px;
+  font-size: 14px;
   line-height: 1.45;
   color: var(--faint);
   max-width: 24ch;
@@ -601,8 +651,8 @@ a:hover {
    ========================================================================== */
 .sp-techgrid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(148px, 45%), 1fr));
-  gap: clamp(14px, 1.8vw, 20px);
+  grid-template-columns: repeat(auto-fit, minmax(min(136px, 45%), 1fr));
+  gap: clamp(13px, 1.65vw, 17.5px);
 }
 
 .sp-tech {
@@ -610,9 +660,9 @@ a:hover {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 16px;
-  padding: clamp(28px, 3.2vw, 38px) 14px;
-  border-radius: 18px;
+  gap: 14.5px;
+  padding: clamp(22px, 2.53vw, 29px) 13px;
+  border-radius: 16.5px;
   background: var(--card);
   border: 1px solid var(--rule);
   box-shadow: var(--shadow-card);
@@ -625,12 +675,12 @@ a:hover {
   transform: translateY(-4px);
 }
 
-.sp-tech i { font-size: 36px; color: var(--accent-c); }
+.sp-tech i { font-size: 30px; color: var(--accent-c); }
 
 .sp-tech span {
-  font-size: 12.5px;
+  font-size: 11.5px;
   font-weight: 700;
-  letter-spacing: .11em;
+  letter-spacing: .1em;
   text-transform: uppercase;
   color: var(--mute);
   text-align: center;
@@ -641,13 +691,13 @@ a:hover {
    ========================================================================== */
 .sp-skillgrid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
-  gap: clamp(16px, 2.2vw, 24px);
+  grid-template-columns: repeat(auto-fit, minmax(min(330px, 100%), 1fr));
+  gap: clamp(20px, 2.64vw, 29px);
 }
 
 .sp-skill {
-  padding: clamp(26px, 3.2vw, 36px);
-  border-radius: 24px;
+  padding: clamp(22px, 2.64vw, 31px);
+  border-radius: 20px;
   background: var(--card);
   border: 1px solid var(--rule);
   box-shadow: var(--shadow-card);
@@ -662,19 +712,19 @@ a:hover {
 .sp-skill-head {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin-bottom: 18px;
+  gap: 11px;
+  margin-bottom: 20px;
 }
 
 .sp-skill-dot {
-  width: 8px;
-  height: 8px;
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
   background: var(--accent-c);
 }
 
 .sp-skill-head h3 {
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 700;
   letter-spacing: .13em;
   text-transform: uppercase;
@@ -688,12 +738,12 @@ a:hover {
 .sp-footer { border-top: 1px solid var(--rule); }
 
 .sp-footer-inner {
-  max-width: 1240px;
+  max-width: 1298px;
   margin: 0 auto;
-  padding: clamp(24px, 3.5vw, 36px) clamp(20px, 5vw, 56px);
+  padding: clamp(29px, 3.85vw, 42px) clamp(22px, 4.4vw, 44px);
   display: flex;
   flex-wrap: wrap;
-  gap: 14px 24px;
+  gap: 15.5px 26px;
   align-items: center;
   justify-content: space-between;
 }
@@ -702,13 +752,13 @@ a:hover {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
   background: var(--card2);
   border: 1px solid var(--rule);
   color: var(--mute);
-  font-size: 17px;
+  font-size: 18.5px;
   transition: color .2s ease, border-color .2s ease;
 }
 
@@ -721,23 +771,24 @@ a:hover {
    Page header (About / Experience / Projects / Education / Contact)
    ========================================================================== */
 .sp-page-emoji {
-  font-size: 36px;
+  font-size: 33px;
   line-height: 1;
-  margin-bottom: 14px;
+  margin-bottom: 15.5px;
   animation: rvs .7s cubic-bezier(.2, .7, .2, 1) both;
 }
 
 .sp-page-h1 {
-  font-size: clamp(34px, 6vw, 64px);
-  font-weight: 800;
-  letter-spacing: -0.045em;
-  line-height: 1.02;
-  margin: 0 0 20px;
+  font-family: var(--font-display), var(--font-sans), system-ui, sans-serif;
+  font-size: clamp(35px, 5.06vw, 53px);
+  font-weight: 400;
+  letter-spacing: -0.025em;
+  line-height: 1.05;
+  margin: 0 0 22px;
   animation: rvl .8s cubic-bezier(.2, .7, .2, 1) both;
 }
 
 .sp-page-lead {
-  font-size: clamp(16px, 1.9vw, 19px);
+  font-size: clamp(16.5px, 1.76vw, 18.5px);
   color: var(--mute);
   margin: 0;
   text-wrap: pretty;
@@ -750,12 +801,12 @@ a:hover {
 .sp-badge {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 6px 14px;
-  border-radius: 999px;
+  gap: 7.5px;
+  padding: 6.5px 15.5px;
+  border-radius: 1099px;
   background: color-mix(in srgb, var(--accent-c) 14%, transparent);
   border: 1px solid color-mix(in srgb, var(--accent-c) 30%, transparent);
-  font-size: 11.5px;
+  font-size: 12.5px;
   font-weight: 700;
   letter-spacing: .1em;
   text-transform: uppercase;
@@ -765,12 +816,12 @@ a:hover {
 .sp-metapill {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 6px 14px;
-  border-radius: 999px;
+  gap: 7.5px;
+  padding: 6.5px 15.5px;
+  border-radius: 1099px;
   background: color-mix(in srgb, var(--accent-c) 14%, transparent);
   border: 1px solid color-mix(in srgb, var(--accent-c) 30%, transparent);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   color: var(--accent-c);
 }
@@ -778,21 +829,21 @@ a:hover {
 .sp-metaplain {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 14px;
-  border-radius: 999px;
+  gap: 6.5px;
+  padding: 6.5px 15.5px;
+  border-radius: 1099px;
   background: var(--chip);
   border: 1px solid var(--rule);
-  font-size: 12px;
+  font-size: 13px;
   color: var(--mute);
 }
 
 .sp-tagpill {
-  padding: 6px 14px;
-  border-radius: 999px;
+  padding: 6.5px 15.5px;
+  border-radius: 1099px;
   background: var(--card2);
   border: 1px solid var(--rule);
-  font-size: 12.5px;
+  font-size: 14px;
   color: var(--mute);
   transition: color .2s ease, border-color .2s ease, transform .2s ease;
 }
@@ -801,8 +852,8 @@ a:hover {
    Generic surfaces
    ========================================================================== */
 .sp-card {
-  padding: clamp(26px, 3.2vw, 36px);
-  border-radius: 24px;
+  padding: clamp(22px, 2.75vw, 31px);
+  border-radius: 20px;
   background: var(--card);
   border: 1px solid var(--rule);
   box-shadow: var(--shadow-card);
@@ -816,8 +867,8 @@ a:hover {
 }
 
 .sp-statcard {
-  padding: clamp(24px, 2.9vw, 32px);
-  border-radius: 20px;
+  padding: clamp(20px, 2.42vw, 26px);
+  border-radius: 17.5px;
   background: var(--card);
   border: 1px solid var(--rule);
   box-shadow: var(--shadow-card);
@@ -831,38 +882,38 @@ a:hover {
 }
 
 .sp-statnum {
-  font-size: clamp(27px, 3.6vw, 38px);
+  font-size: clamp(26px, 3.3vw, 35px);
   font-weight: 800;
   letter-spacing: -0.035em;
   line-height: 1;
-  margin: 14px 0 6px;
+  margin: 15.5px 0 6.5px;
 }
 
-.sp-statlabel { font-size: 12.5px; color: var(--faint); }
+.sp-statlabel { font-size: 14px; color: var(--faint); }
 
 .sp-iconbox {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 46px;
-  height: 46px;
+  width: 51px;
+  height: 51px;
   flex-shrink: 0;
-  border-radius: 13px;
-  font-size: 22px;
+  border-radius: 14.5px;
+  font-size: 24px;
   transition: transform .3s cubic-bezier(.2, .7, .2, 1);
 }
 
-.sp-iconbox-sm { width: 44px; height: 44px; font-size: 21px; }
+.sp-iconbox-sm { width: 48px; height: 48px; font-size: 23px; }
 
 .sp-subhead {
   display: flex;
   align-items: center;
-  gap: 9px;
-  margin-bottom: 14px;
+  gap: 10px;
+  margin-bottom: 15.5px;
 }
 
 .sp-subhead h4 {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   letter-spacing: .13em;
   text-transform: uppercase;
@@ -870,25 +921,25 @@ a:hover {
   margin: 0;
 }
 
-.sp-subhead i { font-size: 16px; color: var(--accent-c); }
+.sp-subhead i { font-size: 17.5px; color: var(--accent-c); }
 
 /* Bulleted achievement rows */
 .sp-bullet {
   display: grid;
-  grid-template-columns: 20px 1fr;
-  gap: 12px;
+  grid-template-columns: 22px 1fr;
+  gap: 13px;
   align-items: start;
 }
 
-.sp-bullet i { font-size: 18px; color: var(--accent-c); margin-top: 4px; }
-.sp-bullet span { font-size: 15px; color: var(--mute); }
+.sp-bullet i { font-size: 20px; color: var(--accent-c); margin-top: 4.5px; }
+.sp-bullet span { font-size: 16.5px; color: var(--mute); }
 .sp-bullet strong { color: var(--ink); font-weight: 600; }
 
 /* Centred call-to-action panel */
 .sp-cta {
-  margin-top: clamp(48px, 6vw, 80px);
-  padding: clamp(34px, 4.4vw, 60px);
-  border-radius: 26px;
+  margin-top: clamp(62px, 7.7vw, 106px);
+  padding: clamp(31px, 3.96vw, 51px);
+  border-radius: 22px;
   background: var(--card);
   border: 1px solid var(--rule);
   box-shadow: var(--shadow-card);
@@ -896,10 +947,10 @@ a:hover {
 }
 
 .sp-cta p {
-  font-size: clamp(19px, 2.6vw, 27px);
+  font-size: clamp(21px, 2.86vw, 30px);
   font-weight: 700;
   letter-spacing: -0.03em;
-  margin: 0 0 20px;
+  margin: 0 0 22px;
   text-wrap: balance;
 }
 
@@ -915,7 +966,7 @@ a:hover {
 .sp-photo {
   position: relative;
   aspect-ratio: 3 / 4;
-  border-radius: 22px;
+  border-radius: 24px;
   overflow: hidden;
   background: var(--card2);
   border: 1px solid var(--rule);
@@ -934,8 +985,8 @@ a:hover {
 }
 
 .sp-habit {
-  padding: clamp(22px, 2.8vw, 30px);
-  border-radius: 18px;
+  padding: clamp(24px, 3.08vw, 33px);
+  border-radius: 20px;
   background: var(--card);
   border: 1px solid var(--rule);
   box-shadow: var(--shadow-card);
@@ -949,21 +1000,21 @@ a:hover {
   transform: translateY(-4px);
 }
 
-.sp-habit i { font-size: 26px; color: var(--accent-c); }
+.sp-habit i { font-size: 29px; color: var(--accent-c); }
 
 .sp-habit div {
-  font-size: 12.5px;
+  font-size: 14px;
   font-weight: 600;
   letter-spacing: .1em;
   text-transform: uppercase;
   color: var(--mute);
-  margin-top: 12px;
+  margin-top: 13px;
 }
 
 /* Inline tinted highlight used in About body copy */
 .sp-hl {
-  padding: 2px 8px;
-  border-radius: 7px;
+  padding: 2px 9px;
+  border-radius: 7.5px;
   background: color-mix(in srgb, var(--accent-c) 14%, transparent);
   color: var(--accent-c);
   font-weight: 500;
@@ -974,14 +1025,14 @@ a:hover {
    ========================================================================== */
 .sp-timeline {
   position: relative;
-  padding-left: clamp(24px, 3.4vw, 40px);
+  padding-left: clamp(26px, 3.74vw, 44px);
 }
 
 .sp-timeline-line {
   position: absolute;
-  left: 5px;
-  top: 10px;
-  bottom: 10px;
+  left: 5.5px;
+  top: 11px;
+  bottom: 11px;
   width: 2px;
   background: linear-gradient(to bottom, var(--blue), var(--purple) 45%, var(--green) 78%, transparent);
   transform-origin: top;
@@ -994,8 +1045,8 @@ a:hover {
 
 .sp-job {
   position: relative;
-  padding: clamp(26px, 3.2vw, 42px);
-  border-radius: 24px;
+  padding: clamp(22px, 2.86vw, 33px);
+  border-radius: 20px;
   background: var(--card);
   border: 1px solid var(--rule);
   box-shadow: var(--shadow-card);
@@ -1009,41 +1060,41 @@ a:hover {
 
 .sp-job-dot {
   position: absolute;
-  left: calc(clamp(24px, 3.4vw, 40px) * -1 - 1px);
-  top: 34px;
-  width: 12px;
-  height: 12px;
+  left: calc(clamp(26px, 3.74vw, 44px) * -1 - 1px);
+  top: 37px;
+  width: 13px;
+  height: 13px;
   border-radius: 50%;
   background: var(--accent-c);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent-c) 20%, transparent);
+  box-shadow: 0 0 0 4.5px color-mix(in srgb, var(--accent-c) 20%, transparent);
 }
 
 .sp-job-dot-live { animation: blip 2.4s ease-in-out infinite; }
 
 .sp-job h3 {
-  font-size: clamp(21px, 2.8vw, 30px);
+  font-size: clamp(23px, 3.08vw, 33px);
   font-weight: 700;
   letter-spacing: -0.032em;
-  margin: 0 0 8px;
+  margin: 0 0 9px;
 }
 
 .sp-job-org {
-  font-size: 15.5px;
+  font-size: 17px;
   font-weight: 600;
   color: var(--accent-c);
-  margin-bottom: 16px;
+  margin-bottom: 17.5px;
 }
 
 /* ==========================================================================
    Projects — full-bleed shot, feature tiles, pipeline
    ========================================================================== */
 .sp-project {
-  border-radius: 26px;
+  border-radius: 22px;
   background: var(--card);
   border: 1px solid var(--rule);
   box-shadow: var(--shadow-card);
   overflow: hidden;
-  scroll-margin-top: 96px;
+  scroll-margin-top: 106px;
   transition: border-color .25s ease, box-shadow .3s ease;
 }
 
@@ -1054,7 +1105,10 @@ a:hover {
 
 .sp-project-shot {
   position: relative;
-  aspect-ratio: 16 / 8;
+  /* Matches every other project frame. No `max-height`: paired with
+     `aspect-ratio` the browser satisfies both by shrinking the width too,
+     which left the banner inset from the card edge. */
+  aspect-ratio: 16 / 9;
   background: var(--card2);
   border-bottom: 1px solid var(--rule);
   overflow: hidden;
@@ -1066,19 +1120,18 @@ a:hover {
 .sp-project:hover .sp-project-shot img,
 .sp-pcard:hover .sp-shot img { transform: scale(1.035); }
 
-.sp-project-body { padding: clamp(26px, 3.4vw, 46px); }
+.sp-project-body { padding: clamp(22px, 3.08vw, 37px); }
 
 .sp-project h2 {
-  font-size: clamp(24px, 3.4vw, 38px);
-  font-weight: 800;
-  letter-spacing: -0.04em;
-  line-height: 1.06;
-  margin: 0 0 14px;
+  font-size: clamp(23px, 2.86vw, 31px);
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  margin: 0 0 14.5px;
 }
 
 .sp-feature {
-  padding: 20px;
-  border-radius: 18px;
+  padding: 22px;
+  border-radius: 20px;
   background: var(--card2);
   border: 1px solid var(--rule);
   transition: border-color .25s ease, transform .25s ease;
@@ -1090,20 +1143,20 @@ a:hover {
 }
 
 .sp-feature-kicker {
-  font-size: 11.5px;
+  font-size: 12.5px;
   font-weight: 700;
   letter-spacing: .11em;
   text-transform: uppercase;
   color: var(--accent-c);
-  margin: 16px 0 7px;
+  margin: 17.5px 0 7.5px;
 }
 
-.sp-feature-title { font-size: 15px; font-weight: 600; margin-bottom: 5px; }
-.sp-feature-note { font-size: 13.5px; color: var(--mute); }
+.sp-feature-title { font-size: 16.5px; font-weight: 600; margin-bottom: 5.5px; }
+.sp-feature-note { font-size: 15px; color: var(--mute); }
 
 .sp-step {
-  padding: 18px;
-  border-radius: 18px;
+  padding: 20px;
+  border-radius: 20px;
   background: var(--card2);
   border: 1px solid var(--rule);
   text-align: center;
@@ -1115,39 +1168,39 @@ a:hover {
   transform: translateY(-3px);
 }
 
-.sp-step i { font-size: 24px; color: var(--accent-c); }
-.sp-step div { font-size: 13px; font-weight: 600; margin-top: 12px; }
+.sp-step i { font-size: 26px; color: var(--accent-c); }
+.sp-step div { font-size: 14.5px; font-weight: 600; margin-top: 13px; }
 
 .sp-pipeline {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px 14px;
-  padding: 16px 20px;
-  border-radius: 16px;
+  gap: 11px 15.5px;
+  padding: 17.5px 22px;
+  border-radius: 17.5px;
   background: var(--card2);
   border: 1px solid var(--rule);
-  font-size: 13.5px;
+  font-size: 15px;
   color: var(--mute);
 }
 
-.sp-pipeline i { font-size: 14px; color: var(--faint); }
+.sp-pipeline i { font-size: 15.5px; color: var(--faint); }
 
 
 /* ==========================================================================
    Education
    ========================================================================== */
 .sp-edu-metric {
-  font-size: clamp(30px, 4vw, 44px);
+  font-size: clamp(29px, 3.52vw, 37px);
   font-weight: 800;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.03em;
   line-height: 1;
   color: var(--accent-c);
 }
 
 .sp-program {
-  padding: clamp(26px, 3.4vw, 46px);
-  border-radius: 26px;
+  padding: clamp(22px, 3.08vw, 37px);
+  border-radius: 20px;
   background: var(--card);
   border: 1px solid var(--rule);
   box-shadow: var(--shadow-card);
@@ -1160,35 +1213,35 @@ a:hover {
 }
 
 .sp-program h3 {
-  font-size: clamp(21px, 2.9vw, 31px);
+  font-size: clamp(23px, 3.19vw, 34px);
   font-weight: 800;
   letter-spacing: -0.035em;
   line-height: 1.1;
-  margin: 0 0 8px;
+  margin: 0 0 9px;
 }
 
 .sp-program-org {
-  font-size: 15.5px;
+  font-size: 17px;
   font-weight: 600;
   color: var(--accent-c);
-  margin-bottom: 18px;
+  margin-bottom: 20px;
 }
 
 /* ==========================================================================
    Contact — form and channel cards
    ========================================================================== */
 .sp-contact-panel {
-  padding: clamp(26px, 3.4vw, 44px);
-  border-radius: 26px;
+  padding: clamp(22px, 3.08vw, 35px);
+  border-radius: 20px;
   background: var(--card);
   border: 1px solid var(--rule);
   box-shadow: var(--shadow-card);
 }
 
-.sp-field { display: grid; gap: 9px; }
+.sp-field { display: grid; gap: 10px; }
 
 .sp-field > span {
-  font-size: 12.5px;
+  font-size: 14px;
   font-weight: 700;
   letter-spacing: .1em;
   text-transform: uppercase;
@@ -1199,12 +1252,12 @@ a:hover {
 .sp-field:focus-within > span { color: var(--blue); }
 
 .sp-input {
-  padding: 13px 15px;
-  border-radius: 14px;
+  padding: 14.5px 16.5px;
+  border-radius: 15.5px;
   background: var(--card2);
   border: 1px solid var(--rule);
   color: var(--ink);
-  font-size: 15px;
+  font-size: 16.5px;
   font-family: inherit;
   outline: none;
   transition: border-color .2s ease, background .2s ease;
@@ -1222,13 +1275,13 @@ textarea.sp-input { resize: vertical; }
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  padding: 14px 24px;
+  gap: 11px;
+  padding: 15.5px 26px;
   border: none;
-  border-radius: 999px;
+  border-radius: 1099px;
   background: var(--blue);
   color: var(--on-accent);
-  font-size: 14.5px;
+  font-size: 16px;
   font-weight: 700;
   font-family: inherit;
   cursor: pointer;
@@ -1243,9 +1296,9 @@ textarea.sp-input { resize: vertical; }
 .sp-channel {
   display: flex;
   align-items: center;
-  gap: 16px;
-  padding: clamp(20px, 2.6vw, 28px);
-  border-radius: 20px;
+  gap: 17.5px;
+  padding: clamp(22px, 2.86vw, 31px);
+  border-radius: 22px;
   background: var(--card);
   border: 1px solid var(--rule);
   box-shadow: var(--shadow-card);
@@ -1261,16 +1314,16 @@ a.sp-channel:hover {
 
 .sp-channel-kicker {
   display: block;
-  font-size: 11.5px;
+  font-size: 12.5px;
   font-weight: 700;
   letter-spacing: .11em;
   text-transform: uppercase;
   color: var(--accent-c);
-  margin-bottom: 3px;
+  margin-bottom: 3.3px;
 }
 
-.sp-channel-value { display: block; font-size: 14.5px; font-weight: 500; }
-.sp-channel > i:last-child { margin-left: auto; font-size: 16px; color: var(--faint); transition: transform .25s ease; }
+.sp-channel-value { display: block; font-size: 16px; font-weight: 500; }
+.sp-channel > i:last-child { margin-left: auto; font-size: 17.5px; color: var(--faint); transition: transform .25s ease; }
 a.sp-channel:hover > i:last-child { transform: translate(3px, -3px); }
 
 /* ==========================================================================
@@ -1363,14 +1416,14 @@ a.sp-channel:hover > i:last-child { transform: translate(3px, -3px); }
 .sp-orb-br-low { bottom: -18%; }
 
 /* Inner pages use a slightly smaller section heading than Home */
-.sp-sec-head-sm h2 { font-size: clamp(24px, 3.4vw, 36px); }
+.sp-sec-head-sm h2 { font-size: clamp(18.5px, 2.09vw, 22px); }
 
 /* Solid green action (the Kanchan live-site link) */
 .sp-btn-green {
-  padding: 11px 20px;
+  padding: 12px 22px;
   background: var(--green);
   color: var(--on-accent-green);
-  font-size: 13.5px;
+  font-size: 15px;
   font-weight: 700;
 }
 
@@ -1401,16 +1454,25 @@ a.sp-channel:hover > i:last-child { transform: translate(3px, -3px); }
   opacity: var(--orb-opacity);
   background: conic-gradient(
     from 0deg,
-    transparent 0deg,
-    color-mix(in srgb, var(--blue) 11%, transparent) 55deg,
-    transparent 125deg,
-    color-mix(in srgb, var(--purple) 10%, transparent) 195deg,
-    transparent 265deg,
-    color-mix(in srgb, var(--green) 8%, transparent) 315deg,
-    transparent 360deg
+    color-mix(in srgb, var(--glow-blue) 12%, transparent) 0deg,
+    color-mix(in srgb, var(--glow-purple) 11%, transparent) 120deg,
+    color-mix(in srgb, var(--glow-green) 9%, transparent) 240deg,
+    color-mix(in srgb, var(--glow-blue) 12%, transparent) 360deg
   );
-  -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 10%, transparent 68%);
-  mask-image: radial-gradient(circle at 50% 50%, #000 10%, transparent 68%);
+  -webkit-mask-image: radial-gradient(
+    circle at 50% 50%,
+    transparent 0%,
+    transparent 22%,
+    #000 48%,
+    transparent 78%
+  );
+  mask-image: radial-gradient(
+    circle at 50% 50%,
+    transparent 0%,
+    transparent 22%,
+    #000 48%,
+    transparent 78%
+  );
   animation: aurora 140s linear infinite;
   will-change: transform;
 }
@@ -1420,7 +1482,7 @@ a.sp-channel:hover > i:last-child { transform: translate(3px, -3px); }
 /* Fine grain so the large flat fields have some tooth */
 .sp-grain {
   position: absolute;
-  inset: -120px;
+  inset: -132px;
   z-index: 0;
   pointer-events: none;
   opacity: var(--grain-opacity);
@@ -1435,11 +1497,6 @@ a.sp-channel:hover > i:last-child { transform: translate(3px, -3px); }
 
 
 
-@keyframes float {
-  0%, 100% { transform: translateY(0) }
-  50%      { transform: translateY(-9px) }
-}
-
 /* A light passes across the headline every few seconds */
 /* The name is painted normally and never participates in the animation, so it
    can never disappear. The shine is a separate overlay layer riding over it. */
@@ -1449,41 +1506,23 @@ a.sp-channel:hover > i:last-child { transform: translate(3px, -3px); }
   isolation: isolate;
 }
 
-/* The animation sits on the name itself — a slow accent glow that breathes.
-   Nothing travels across it and the glyphs are never masked or clipped. */
-.sp-hero-title {
-  animation: nameglow 5.5s ease-in-out infinite;
-}
-
-@keyframes nameglow {
-  0%, 100% { text-shadow: 0 0 0 transparent }
-  50%      { text-shadow: 0 0 26px color-mix(in srgb, var(--blue) 42%, transparent) }
-}
-
-.sp-portrait { animation: float 9s ease-in-out infinite; }
-
-/* Colourful aura ringing the portrait. Six evenly-spaced stops that wrap back
-   to the first colour, so the rotation has no seam or bright spot — the
-   unevenness before came from an unbalanced 4-stop conic. Masked into a ring
-   so it reads as light around the photo rather than a disc behind it. */
+/* Two-tone glow behind the portrait. It sits low by default and lifts to full
+   strength on hover, so the photo has somewhere to go when you touch it — the
+   six-stop rotating rainbow it replaced was doing all its work unprompted. */
 .sp-aura {
   position: absolute;
-  inset: -16%;
+  inset: -5%;
   border-radius: 50%;
-  background: conic-gradient(
-    from 0deg,
-    var(--blue),
-    var(--purple),
-    var(--rose),
-    var(--amber),
-    var(--green),
-    var(--blue)
-  );
-  filter: blur(32px);
+  background: linear-gradient(110deg, var(--glow-blue), var(--glow-purple));
+  filter: blur(14px);
+  opacity: calc(var(--aura-opacity) * .4);
+  transition: opacity .9s cubic-bezier(.2, .7, .2, 1);
+  will-change: opacity;
+}
+
+.sp-avatar:hover .sp-aura {
   opacity: var(--aura-opacity);
-  animation: spin 22s linear infinite;
-  will-change: transform;
-  transform: translateZ(0);
+  transition-duration: .22s;
 }
 
 
@@ -1555,9 +1594,9 @@ a.sp-channel:hover > i:last-child { transform: translate(3px, -3px); }
 .sp-navlink::after {
   content: "";
   position: absolute;
-  left: 16px;
-  right: 16px;
-  bottom: 4px;
+  left: 17.5px;
+  right: 17.5px;
+  bottom: 4.5px;
   height: 1.5px;
   border-radius: 2px;
   background: var(--blue);
@@ -1577,7 +1616,7 @@ a.sp-channel:hover > i:last-child { transform: translate(3px, -3px); }
 .sp-skill-dot::after {
   content: "";
   position: absolute;
-  inset: -5px;
+  inset: -5.5px;
   border-radius: 50%;
   background: color-mix(in srgb, var(--accent-c) 38%, transparent);
   /* opacity + transform only — the previous box-shadow keyframes repainted */
@@ -1593,7 +1632,7 @@ a.sp-channel:hover > i:last-child { transform: translate(3px, -3px); }
 .sp-social:hover { transform: translateY(-2px) rotate(-6deg); }
 
 @media (prefers-reduced-motion: reduce) {
-  .sp-aurora, .sp-grain, .sp-portrait, .sp-skill-dot { animation: none; }
+  .sp-aurora, .sp-grain, .sp-skill-dot { animation: none; }
   .sp-hero-title { animation: none; }
   .sp-btn-primary::after, .sp-send::after { display: none; }
   .sp-social:hover { transform: none; }
@@ -1618,8 +1657,8 @@ a.sp-channel:hover > i:last-child { transform: translate(3px, -3px); }
 .sp-nav {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 14px clamp(18px, 4vw, 72px);
+  gap: 13px;
+  padding: 15.5px clamp(20px, 4.4vw, 79px);
   background: none;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
@@ -1631,13 +1670,13 @@ a.sp-channel:hover > i:last-child { transform: translate(3px, -3px); }
   display: none;
   align-items: center;
   justify-content: center;
-  width: 44px;
-  height: 44px;
-  font-size: 22px;
+  width: 48px;
+  height: 48px;
+  font-size: 24px;
   color: var(--ink);
   background: none;
   border: 1px solid transparent;
-  border-radius: 12px;
+  border-radius: 13px;
   cursor: pointer;
   transition: background .2s ease, border-color .2s ease;
 }
@@ -1652,16 +1691,16 @@ a.sp-channel:hover > i:last-child { transform: translate(3px, -3px); }
 
 .sp-drawer-inner {
   display: grid;
-  gap: 4px;
-  padding: 10px clamp(18px, 4vw, 72px) 18px;
+  gap: 4.5px;
+  padding: 11px clamp(20px, 4.4vw, 79px) 20px;
 }
 
 .sp-drawer .sp-navlink {
   display: flex;
   align-items: center;
-  min-height: 48px;
-  font-size: 16px;
-  border-radius: 12px;
+  min-height: 53px;
+  font-size: 17.5px;
+  border-radius: 13px;
 }
 
 .sp-drawer .sp-navlink::after { display: none; }
@@ -1695,9 +1734,9 @@ a.sp-channel:hover > i:last-child { transform: translate(3px, -3px); }
 .sp-reward {
   position: relative;
   overflow: hidden;
-  margin-top: clamp(48px, 6vw, 88px);
-  padding: clamp(34px, 4.6vw, 64px) clamp(22px, 4vw, 56px);
-  border-radius: 26px;
+  margin-top: clamp(62px, 7.7vw, 106px);
+  padding: clamp(31px, 4.18vw, 53px) clamp(24px, 4.4vw, 48px);
+  border-radius: 22px;
   background: var(--card);
   border: 1px solid var(--rule);
   box-shadow: var(--shadow-card);
@@ -1714,11 +1753,11 @@ a.sp-channel:hover > i:last-child { transform: translate(3px, -3px); }
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 62px;
-  height: 62px;
-  margin-bottom: 18px;
+  width: 68px;
+  height: 68px;
+  margin-bottom: 20px;
   border-radius: 50%;
-  font-size: 28px;
+  font-size: 31px;
   color: var(--on-accent);
   background: linear-gradient(135deg, var(--blue), var(--purple));
   transform: scale(.4) rotate(-40deg);
@@ -1728,17 +1767,17 @@ a.sp-channel:hover > i:last-child { transform: translate(3px, -3px); }
 .sp-reward[data-seen="true"] .sp-reward-medal { transform: none; }
 
 .sp-reward h3 {
-  font-size: clamp(20px, 2.7vw, 30px);
+  font-size: clamp(22px, 2.97vw, 33px);
   font-weight: 800;
   letter-spacing: -0.035em;
-  margin: 0 0 10px;
+  margin: 0 0 11px;
   text-wrap: balance;
 }
 
 .sp-reward p {
-  font-size: 15.5px;
+  font-size: 17px;
   color: var(--mute);
-  margin: 0 auto 24px;
+  margin: 0 auto 26px;
   max-width: 54ch;
   text-wrap: pretty;
 }
@@ -1748,9 +1787,9 @@ a.sp-channel:hover > i:last-child { transform: translate(3px, -3px); }
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 7px;
-  height: 7px;
-  margin: -3.5px 0 0 -3.5px;
+  width: 7.5px;
+  height: 7.5px;
+  margin: -3.9px 0 0 -3.9px;
   border-radius: 50%;
   background: var(--spark-c, var(--blue));
   opacity: 0;
@@ -1791,12 +1830,12 @@ a.sp-channel:hover > i:last-child { transform: translate(3px, -3px); }
 }
 
 @media (max-width: 640px) {
-  body { font-size: 15px; }
+  body { font-size: 16.5px; }
 
-  .sp-timeline { padding-left: 22px; }
-  .sp-job-dot { left: -23px; top: 28px; width: 10px; height: 10px; }
+  .sp-timeline { padding-left: 24px; }
+  .sp-job-dot { left: -25px; top: 31px; width: 11px; height: 11px; }
 
-  .sp-pipeline { font-size: 12.5px; padding: 14px 16px; gap: 8px 10px; }
+  .sp-pipeline { font-size: 14px; padding: 15.5px 17.5px; gap: 9px 11px; }
 
   .sp-cta { text-align: left; }
   .sp-cta > div { justify-content: flex-start; }
@@ -1804,19 +1843,19 @@ a.sp-channel:hover > i:last-child { transform: translate(3px, -3px); }
   /* Full-width tap targets for the primary actions */
   .sp-cta .sp-btn, .sp-send { width: 100%; justify-content: center; }
 
-  .sp-channel { gap: 13px; }
-  .sp-iconbox { width: 42px; height: 42px; font-size: 20px; }
+  .sp-channel { gap: 14.5px; }
+  .sp-iconbox { width: 46px; height: 46px; font-size: 22px; }
 
   .sp-footer-inner { justify-content: flex-start; }
 }
 
 @media (max-width: 380px) {
-  .sp-brand { font-size: 17px; }
-  .sp-navtoggle { width: 40px; height: 40px; }
+  .sp-brand { font-size: 18.5px; }
+  .sp-navtoggle { width: 44px; height: 44px; }
 }
 
 /* Anything anchored below the sticky bar needs clearance */
-:target { scroll-margin-top: 96px; }
+:target { scroll-margin-top: 106px; }
 
 @media (prefers-reduced-motion: reduce) {
   .sp-reward, .sp-reward-medal { transition: none; }
@@ -1858,8 +1897,8 @@ a.sp-channel:hover > i:last-child { transform: translate(3px, -3px); }
 
 .sp-brandmark {
   display: block;
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
   color: var(--accent-c);
   transition: transform .25s cubic-bezier(.2, .7, .2, 1);
 }
@@ -1869,5 +1908,1153 @@ a.sp-channel:hover > i:last-child { transform: translate(3px, -3px); }
 }
 
 @media (max-width: 640px) {
-  .sp-brandmark { width: 32px; height: 32px; }
+  .sp-brandmark { width: 35px; height: 35px; }
+}
+
+/* ==========================================================================
+   Project gallery — scroll-snap strip for projects with more than one shot
+   ========================================================================== */
+.sp-gallery {
+  position: absolute;
+  inset: 0;
+}
+
+/* Both axes are declared. Leaving one `visible` would force the other to
+   compute to `auto` — the same trap documented on `.sp-shell`. */
+.sp-gallery-track {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.sp-gallery-track::-webkit-scrollbar { display: none; }
+
+.sp-gallery-slide {
+  position: relative;
+  flex: 0 0 100%;
+  height: 100%;
+  scroll-snap-align: center;
+}
+
+/* The shot's hover zoom is per-slide here, so a swipe doesn't scale the strip */
+.sp-project:hover .sp-gallery-slide img,
+.sp-pcard:hover .sp-gallery-slide img { transform: none; }
+
+.sp-gallery-btn {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  margin-top: -21px;
+  border-radius: 50%;
+  border: 1px solid var(--rule);
+  background: color-mix(in srgb, var(--card) 88%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: var(--ink);
+  font-size: 18.5px;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity .22s ease, transform .22s cubic-bezier(.2, .7, .2, 1),
+              border-color .22s ease;
+}
+
+.sp-gallery-prev { left: 13px; }
+.sp-gallery-next { right: 13px; }
+
+/* Revealed on hover for pointer users; permanently visible on touch, where
+   there is no hover to reveal them with. */
+@media (hover: hover) {
+  .sp-gallery:hover .sp-gallery-btn,
+  .sp-gallery-btn:focus-visible { opacity: 1; }
+  .sp-gallery-btn:hover {
+    transform: scale(1.08);
+    border-color: color-mix(in srgb, var(--accent-c, var(--blue)) 55%, transparent);
+  }
+}
+
+@media (hover: none) {
+  .sp-gallery-btn { opacity: 1; }
+}
+
+.sp-gallery-btn:disabled {
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (hover: none) {
+  .sp-gallery-btn:disabled { opacity: .3; }
+}
+
+.sp-gallery-dots {
+  position: absolute;
+  left: 50%;
+  bottom: 13px;
+  z-index: 2;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 7.5px;
+  padding: 7.5px 11px;
+  border-radius: 1099px;
+  background: color-mix(in srgb, var(--card) 82%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--rule);
+}
+
+.sp-gallery-dot {
+  width: 7.5px;
+  height: 7.5px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: var(--faint);
+  cursor: pointer;
+  transition: transform .22s cubic-bezier(.2, .7, .2, 1), background-color .22s ease;
+}
+
+.sp-gallery-dot[data-active="true"] {
+  background: var(--accent-c, var(--blue));
+  transform: scale(1.5);
+}
+
+/* The dots are a 7px target; the button is padded out to a real tap size
+   without changing what is drawn. */
+.sp-gallery-dot::before {
+  content: "";
+  position: absolute;
+  width: 33px;
+  height: 33px;
+  margin: -12px 0 0 -12px;
+}
+
+.sp-gallery-dots { position: absolute; }
+.sp-gallery-dot { position: relative; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sp-gallery-track { scroll-behavior: auto; }
+  .sp-gallery-btn, .sp-gallery-dot { transition: none; }
+}
+
+@media (max-width: 640px) {
+  .sp-gallery-btn { width: 37px; height: 37px; margin-top: -18.5px; font-size: 16.5px; }
+  .sp-gallery-prev { left: 9px; }
+  .sp-gallery-next { right: 9px; }
+}
+
+/* ==========================================================================
+   Display typography
+   Cal Sans on every heading, Plus Jakarta Sans everywhere else. Cal Sans has
+   one weight, so these rules pin `font-weight: 400` — leaving 700/800 in place
+   made the browser synthesise a bold, which is what smeared the headings.
+   ========================================================================== */
+.sp-display,
+.sp-hero-title,
+.sp-project h2,
+.sp-program h3,
+.sp-job h3,
+.sp-reward h3,
+.sp-cta h2,
+.sp-statnum {
+  font-family: var(--font-display), var(--font-sans), system-ui, sans-serif;
+  font-weight: 400;
+}
+
+.sp-statnum { letter-spacing: -0.015em; }
+.sp-brand { font-family: var(--font-display), var(--font-sans), system-ui, sans-serif; font-weight: 400; }
+
+/* ==========================================================================
+   Hero — matched to the reference composition
+   A compact avatar leading a single text column, rather than a portrait and a
+   headline splitting a full viewport between them.
+   ========================================================================== */
+.sp-hero-row {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(24px, 3.3vw, 37px);
+  text-align: center;
+}
+
+@media (min-width: 640px) {
+  .sp-hero-row {
+    flex-direction: row;
+    align-items: flex-start;
+    text-align: left;
+  }
+}
+
+.sp-avatar {
+  position: relative;
+  flex-shrink: 0;
+  width: clamp(106px, 12.1vw, 136px);
+  aspect-ratio: 1;
+}
+
+.sp-avatar-frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  overflow: hidden;
+  /* A ring in the page ground, not a hairline — it lifts the photo off the
+     backdrop the way the reference's `ring-4 ring-zinc-900` does. */
+  box-shadow: 0 0 0 4.5px var(--bg), 0 0 0 5.5px var(--rule);
+}
+
+.sp-avatar-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 12%;
+  transition: transform .5s cubic-bezier(.2, .7, .2, 1);
+}
+
+.sp-avatar:hover .sp-avatar-frame img { transform: scale(1.04); }
+
+/* `width: 100%` is load-bearing. In the stacked (column) state `flex: 1` sizes
+   the main axis — height — while `align-items: center` leaves the cross axis
+   as fit-content, so this box grew to the 42rem max-width of the paragraphs
+   inside it and dragged the whole page out to 672px on a phone. */
+.sp-hero-copy { min-width: 0; width: 100%; flex: 1; }
+
+.sp-hero-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  justify-content: center;
+  margin-bottom: 20px;
+}
+
+@media (min-width: 640px) { .sp-hero-badges { justify-content: flex-start; } }
+
+.sp-hero-title {
+  font-size: clamp(37px, 5.94vw, 64px);
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+  margin: 0 0 17.5px;
+}
+
+/* Lead line: full ink, medium weight, held to a readable measure. */
+.sp-hero-lead {
+  font-size: clamp(18.5px, 2.09vw, 22px);
+  font-weight: 500;
+  line-height: 1.45;
+  letter-spacing: -0.012em;
+  color: var(--ink);
+  max-width: min(42rem, 100%);
+  margin: 0 0 24px;
+}
+
+.sp-hero-body {
+  font-size: clamp(15.5px, 1.59vw, 17.5px);
+  line-height: 1.75;
+  color: var(--mute);
+  max-width: min(42rem, 100%);
+  margin: 0 0 31px;
+  text-wrap: pretty;
+}
+
+/* Inline marks, quieter than the pill-like ones they replace. */
+.sp-mark {
+  padding: 2px 6.5px;
+  border-radius: 6.5px;
+  background: color-mix(in srgb, var(--accent-c) 12%, transparent);
+  color: var(--accent-c);
+  font-weight: 500;
+}
+
+.sp-mark-plain {
+  padding: 2px 6.5px;
+  border-radius: 6.5px;
+  background: var(--chip);
+  box-shadow: none;
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.sp-hero-cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+}
+
+@media (min-width: 640px) { .sp-hero-cta { justify-content: flex-start; } }
+
+/* Smaller than the site-wide button so the hero ends on a quiet note. */
+.sp-hero-cta .sp-btn {
+  padding: 10px 20px;
+  font-size: 15px;
+  border-radius: 11px;
+}
+
+/* ==========================================================================
+   Motion additions
+   ========================================================================== */
+
+/* --- Scroll progress ----------------------------------------------------- */
+.sp-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  z-index: 100;
+  transform-origin: 0 50%;
+  transform: scaleX(var(--progress, 0));
+  background: linear-gradient(90deg, var(--blue), var(--purple), var(--green));
+  pointer-events: none;
+}
+
+/* --- Word-by-word headline reveal ---------------------------------------- */
+.sp-word {
+  display: inline-block;
+  /* The clip is on the wrapper, so each word rises out of its own line box. */
+  animation: wordrise .85s cubic-bezier(.16, 1, .3, 1) both;
+  animation-delay: var(--d, 0s);
+}
+
+@keyframes wordrise {
+  from { opacity: 0; transform: translateY(0.5em) rotate(2deg); filter: blur(6px) }
+  to   { opacity: 1; transform: none; filter: blur(0) }
+}
+
+/* --- IntersectionObserver reveal ------------------------------------------
+   `animation-timeline: view()` handles the cards elsewhere on the page, but it
+   is still Chromium-only. This one is driven from JS, so the reveals below the
+   fold behave the same in every browser. The armed attribute is server-
+   rendered, so nothing flashes in before being hidden; the `noscript` rule
+   below un-arms the lot when there is no JS to reveal them again.
+   -------------------------------------------------------------------------- */
+/* Offsets ride on the individual `translate`/`scale` properties, never on the
+   `transform` shorthand. The reveal is often applied to the card itself, and a
+   `transform` here would out-specify the `:hover` lift those cards already
+   carry — these compose with it instead. */
+[data-reveal][data-reveal-armed] {
+  opacity: 0;
+  translate: 0 22px;
+}
+
+[data-reveal][data-reveal-armed][data-visible="true"] {
+  opacity: 1;
+  translate: none;
+  scale: none;
+  transition:
+    opacity .7s cubic-bezier(.2, .7, .2, 1) var(--reveal-delay, 0s),
+    translate .7s cubic-bezier(.2, .7, .2, 1) var(--reveal-delay, 0s),
+    scale .7s cubic-bezier(.2, .7, .2, 1) var(--reveal-delay, 0s);
+}
+
+[data-reveal="left"][data-reveal-armed]  { translate: -24px 0; }
+[data-reveal="right"][data-reveal-armed] { translate: 24px 0; }
+[data-reveal="scale"][data-reveal-armed] { translate: none; scale: .94; }
+[data-reveal="blur"][data-reveal-armed]  { translate: none; filter: blur(10px); }
+[data-reveal="blur"][data-reveal-armed][data-visible="true"] {
+  filter: blur(0);
+  transition:
+    opacity .8s ease var(--reveal-delay, 0s),
+    filter .8s ease var(--reveal-delay, 0s);
+}
+
+.sp-nojs [data-reveal][data-reveal-armed] {
+  opacity: 1;
+  translate: none;
+  scale: none;
+  filter: none;
+}
+
+/* --- Pointer-tracked spotlight on cards ----------------------------------
+   `--mx`/`--my` are written by the spotlight script; with no pointer they stay
+   unset and the layer simply never becomes visible.
+   -------------------------------------------------------------------------- */
+.sp-spot {
+  position: relative;
+  isolation: isolate;
+}
+
+.sp-spot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  z-index: -1;
+  opacity: 0;
+  transition: opacity .3s ease;
+  background: radial-gradient(
+    320px circle at var(--mx, 50%) var(--my, 50%),
+    color-mix(in srgb, var(--accent-c, var(--blue)) 13%, transparent),
+    transparent 70%
+  );
+}
+
+@media (hover: hover) {
+  .sp-spot:hover::after { opacity: 1; }
+}
+
+/* --- Magnetic pull --------------------------------------------------------
+   On the `translate` property, not `transform`: the portrait also runs an
+   entry keyframe that animates `transform`, and the shorthand would have the
+   two fight over the same slot. These compose instead.
+   -------------------------------------------------------------------------- */
+.sp-magnetic {
+  translate: var(--tx, 0) var(--ty, 0);
+  transition: translate .5s cubic-bezier(.2, .7, .2, 1);
+}
+
+.sp-magnetic[data-pulling="true"] { transition-duration: .12s; }
+
+/* --- Tech tiles arrive on a stagger --------------------------------------- */
+@keyframes techpop {
+  from { opacity: 0; transform: translateY(14px) scale(.94) }
+  to   { opacity: 1; transform: none }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sp-word,
+  .sp-progress { animation: none; }
+  .sp-progress { transform: none; opacity: 0; }
+  [data-reveal][data-reveal-armed] {
+    opacity: 1 !important;
+    translate: none !important;
+    scale: none !important;
+    filter: none !important;
+  }
+  .sp-magnetic { translate: none !important; }
+}
+
+/* ==========================================================================
+   Footer admin link
+   ========================================================================== */
+.sp-footer-admin {
+  display: inline-flex;
+  align-items: center;
+  gap: 6.5px;
+  font-size: 14px;
+  color: var(--faint);
+  transition: color .2s ease;
+}
+
+.sp-footer-admin:hover { color: var(--blue); }
+.sp-footer-admin i { font-size: 15.5px; }
+
+/* ==========================================================================
+   Admin CMS
+   Self-contained: /admin never renders the site shell, so nothing here can
+   collide with the public styles.
+   ========================================================================== */
+.cms { min-height: 100dvh; background: var(--bg); color: var(--ink); }
+
+.cms-bar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: color-mix(in srgb, var(--bg) 84%, transparent);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--rule);
+}
+
+.cms-bar-inner {
+  max-width: 1298px;
+  margin: 0 auto;
+  padding: 15.5px clamp(20px, 4.4vw, 44px);
+  display: flex;
+  align-items: center;
+  gap: 17.5px;
+  flex-wrap: wrap;
+}
+
+.cms-bar-title {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin-right: auto;
+}
+
+.cms-bar-title > i { font-size: 26px; color: var(--blue); }
+.cms-bar-title div { display: flex; flex-direction: column; line-height: 1.3; }
+.cms-bar-title strong { font-size: 16.5px; font-weight: 700; }
+.cms-bar-title span { font-size: 14px; color: var(--faint); }
+.cms-bar-actions { display: flex; gap: 9px; }
+
+.cms-main {
+  max-width: 1298px;
+  margin: 0 auto;
+  padding: clamp(31px, 4.4vw, 48px) clamp(20px, 4.4vw, 44px) 106px;
+}
+
+.cms-lede {
+  font-size: 16px;
+  color: var(--mute);
+  max-width: 62ch;
+  margin: 0 0 clamp(31px, 4.4vw, 44px);
+}
+
+.cms-group { margin-bottom: clamp(40px, 5.5vw, 62px); }
+
+.cms-group-head {
+  display: flex;
+  align-items: center;
+  gap: 17.5px;
+  margin-bottom: 22px;
+}
+
+.cms-group-head h2 {
+  font-family: var(--font-display), var(--font-sans), system-ui, sans-serif;
+  font-weight: 400;
+  font-size: 22px;
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+
+.cms-group-head span { flex: 1; height: 1px; background: linear-gradient(to right, var(--rule), transparent); }
+.cms-group-head em { font-style: normal; font-size: 13px; color: var(--faint); }
+
+.cms-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(330px, 100%), 1fr));
+  gap: 20px;
+}
+
+.cms-card {
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+  border-radius: 20px;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  box-shadow: var(--shadow-card);
+  transition: opacity .2s ease, border-color .2s ease;
+}
+
+.cms-card[data-busy] { opacity: .6; pointer-events: none; }
+.cms-card:focus-within { border-color: color-mix(in srgb, var(--blue) 45%, transparent); }
+
+.cms-card-head { display: flex; align-items: flex-start; gap: 11px; margin-bottom: 4.5px; }
+
+.cms-card-head h3 {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  margin: 0;
+  flex: 1;
+}
+
+.cms-flag {
+  flex-shrink: 0;
+  padding: 3.3px 10px;
+  border-radius: 1099px;
+  background: color-mix(in srgb, var(--green) 14%, transparent);
+  color: var(--green);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.cms-hint { font-size: 14px; color: var(--faint); margin: 0 0 15.5px; line-height: 1.5; }
+
+.cms-drop {
+  position: relative;
+  border-radius: 14.5px;
+  overflow: hidden;
+  background: var(--card2);
+  border: 1px dashed var(--rule);
+  margin-bottom: 13px;
+  transition: border-color .2s ease, background .2s ease;
+}
+
+.cms-drop[data-dragging] {
+  border-color: var(--blue);
+  background: color-mix(in srgb, var(--blue) 10%, var(--card2));
+}
+
+.cms-preview { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+.cms-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 17.5px;
+  text-align: center;
+}
+
+.cms-empty i { font-size: 29px; color: var(--faint); }
+.cms-empty span { font-size: 13px; color: var(--faint); max-width: 22ch; line-height: 1.4; }
+
+.cms-drop-cta {
+  position: absolute;
+  left: 11px;
+  right: 11px;
+  bottom: 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7.5px;
+  padding: 10px 15.5px;
+  border-radius: 10px;
+  border: 1px solid var(--rule);
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: border-color .2s ease, background .2s ease;
+}
+
+.cms-drop-cta:hover {
+  border-color: color-mix(in srgb, var(--blue) 55%, transparent);
+  background: color-mix(in srgb, var(--bg) 94%, transparent);
+}
+
+.cms-filename {
+  display: flex;
+  align-items: center;
+  gap: 6.5px;
+  font-size: 13px;
+  color: var(--blue);
+  margin: 0 0 11px;
+  word-break: break-all;
+}
+
+.cms-field { display: grid; gap: 6.5px; margin-bottom: 15.5px; }
+
+.cms-field > span {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.cms-input {
+  width: 100%;
+  padding: 11px 14.5px;
+  border-radius: 11px;
+  background: var(--card2);
+  border: 1px solid var(--rule);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 15px;
+  line-height: 1.55;
+  transition: border-color .2s ease;
+}
+
+.cms-input::placeholder { color: var(--faint); }
+.cms-input:focus { outline: none; border-color: var(--blue); }
+.cms-textarea { resize: vertical; min-height: 86px; }
+
+.cms-card-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: auto; }
+
+.cms-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7.5px;
+  padding: 10px 17.5px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  font-family: inherit;
+  font-size: 14.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity .2s ease, border-color .2s ease, color .2s ease, background .2s ease;
+}
+
+.cms-btn:disabled { opacity: .45; cursor: not-allowed; }
+
+.cms-btn-primary { background: var(--blue); color: var(--on-accent); font-weight: 700; }
+.cms-btn-primary:not(:disabled):hover { opacity: .88; }
+
+.cms-btn-ghost { background: var(--card2); border-color: var(--rule); color: var(--mute); }
+.cms-btn-ghost:not(:disabled):hover { color: var(--ink); border-color: color-mix(in srgb, var(--blue) 50%, transparent); }
+
+.cms-btn-quiet { background: none; color: var(--faint); padding-left: 11px; padding-right: 11px; }
+.cms-btn-quiet:not(:disabled):hover { color: var(--rose); }
+
+.cms-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 29px;
+  transform: translateX(-50%);
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 22px;
+  border-radius: 13px;
+  background: var(--card);
+  border: 1px solid color-mix(in srgb, var(--green) 45%, transparent);
+  box-shadow: 0 20px 55px -22px rgba(0, 0, 0, .55);
+  font-size: 15px;
+  animation: rv .35s cubic-bezier(.2, .7, .2, 1) both;
+}
+
+.cms-toast i { font-size: 20px; color: var(--green); }
+.cms-toast-error { border-color: color-mix(in srgb, var(--rose) 50%, transparent); }
+.cms-toast-error i { color: var(--rose); }
+
+/* --- Sign-in -------------------------------------------------------------- */
+.cms-auth {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 31px;
+  background:
+    radial-gradient(60% 50% at 50% 0%, color-mix(in srgb, var(--blue) 11%, transparent), transparent 70%),
+    var(--bg);
+}
+
+.cms-auth-card {
+  width: min(440px, 100%);
+  padding: clamp(31px, 5.5vw, 44px);
+  border-radius: 24px;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  box-shadow: 0 26px 77px -37px rgba(0, 0, 0, .7);
+  text-align: center;
+}
+
+.cms-auth-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 53px;
+  height: 53px;
+  border-radius: 15.5px;
+  background: color-mix(in srgb, var(--blue) 14%, transparent);
+  color: var(--blue);
+  font-size: 26px;
+  margin-bottom: 20px;
+}
+
+.cms-auth-card h1 {
+  font-family: var(--font-display), var(--font-sans), system-ui, sans-serif;
+  font-weight: 400;
+  font-size: 29px;
+  letter-spacing: -0.02em;
+  margin: 0 0 6.5px;
+}
+
+.cms-auth-sub { font-size: 15px; color: var(--mute); margin: 0 0 26px; }
+.cms-auth-form { display: grid; gap: 15.5px; text-align: left; }
+.cms-auth-form .cms-field { margin-bottom: 0; }
+.cms-auth-form .cms-btn { width: 100%; }
+
+.cms-auth-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6.5px;
+  margin-top: 22px;
+  font-size: 14px;
+  color: var(--faint);
+}
+
+.cms-auth-back:hover { color: var(--blue); }
+
+.cms-alert {
+  padding: 12px 15.5px;
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--amber) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--amber) 30%, transparent);
+  color: var(--amber);
+  font-size: 14px;
+  line-height: 1.5;
+  margin: 0 0 20px;
+  text-align: left;
+}
+
+.cms-alert-error {
+  background: color-mix(in srgb, var(--rose) 12%, transparent);
+  border-color: color-mix(in srgb, var(--rose) 32%, transparent);
+  color: var(--rose);
+}
+
+.cms-alert code {
+  padding: 1px 5.5px;
+  border-radius: 4.5px;
+  background: color-mix(in srgb, currentColor 14%, transparent);
+  font-size: .92em;
+}
+
+.cms-spin { animation: spin .9s linear infinite; }
+
+/* ==========================================================================
+   Project shot hover veil
+   ========================================================================== */
+.sp-shot-veil {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  gap: 7.5px;
+  padding: 15.5px 17.5px;
+  background: linear-gradient(to top, rgba(0, 0, 0, .68), transparent 62%);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  opacity: 0;
+  transition: opacity .3s ease;
+  pointer-events: none;
+}
+
+.sp-shot-veil i { font-size: 15.5px; transition: transform .3s ease; }
+
+@media (hover: hover) {
+  .sp-pcard:hover .sp-shot-veil { opacity: 1; }
+  .sp-pcard:hover .sp-shot-veil i { transform: translateX(3px); }
+}
+
+/* ==========================================================================
+   Nav measure
+   The bar spans the viewport but its contents share the content column, so
+   the brand lines up with the hero rather than floating out at the edge.
+   ========================================================================== */
+.sp-nav {
+  max-width: 1298px;
+  margin: 0 auto;
+  padding-left: clamp(20px, 4.4vw, 44px);
+  padding-right: clamp(20px, 4.4vw, 44px);
+}
+
+.cms-flag-missing {
+  background: color-mix(in srgb, var(--amber) 16%, transparent);
+  color: var(--amber);
+}
+
+/* ==========================================================================
+   Preloader
+   Hidden outright when scripting is off — nothing would be there to dismiss
+   it. Same `.sp-nojs` contract the scroll reveals use.
+   ========================================================================== */
+/* Painted only on a cold session start, decided before first paint by the
+   layout's blocking script. */
+.sp-preloader { display: none; }
+.sp-cold .sp-preloader { display: flex; }
+.sp-nojs .sp-preloader { display: none; }
+
+.sp-preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 29px;
+  background-color: var(--bg);
+  background-image: var(--bg-image);
+  transition: opacity .55s ease, visibility .55s;
+}
+
+.sp-preloader[data-done] {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.sp-preloader-mark {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 84px;
+  height: 84px;
+}
+
+.sp-preloader-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  /* A conic sweep masked to a hairline ring — one painted element rather than
+     a spinner border, so the gradient runs the whole way round. */
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    color-mix(in srgb, var(--glow-blue) 25%, transparent) 140deg,
+    var(--glow-blue) 300deg,
+    var(--glow-purple) 360deg
+  );
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 2px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 2px));
+  animation: spin 1.05s linear infinite;
+}
+
+.sp-preloader-initials {
+  font-family: var(--font-display), var(--font-sans), system-ui, sans-serif;
+  font-size: 23px;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.sp-preloader-bar {
+  position: relative;
+  width: 145px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--chip);
+  overflow: hidden;
+}
+
+.sp-preloader-bar span {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--glow-blue), var(--glow-purple));
+  transform-origin: 0 50%;
+  animation: preload 1.5s cubic-bezier(.65, 0, .35, 1) infinite;
+}
+
+@keyframes preload {
+  0%   { transform: translateX(-100%) scaleX(.45) }
+  55%  { transform: translateX(0%)    scaleX(.75) }
+  100% { transform: translateX(100%)  scaleX(.45) }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sp-preloader { display: none; }
+}
+
+/* Entry animations wait behind the preloader. Scoped to `.sp-content` so the
+   preloader's own spinner and the ambient layers keep running. */
+.sp-loading .sp-content *,
+.sp-loading .sp-content *::before,
+.sp-loading .sp-content *::after {
+  animation-play-state: paused !important;
+}
+
+/* ==========================================================================
+   Project card — title link and live-site link
+   The card is an <article>, so the whole-card target is a stretched overlay on
+   the title. The live link sits above that overlay on its own stacking level,
+   which is what lets one card carry two destinations.
+   ========================================================================== */
+.sp-pcard-title { color: inherit; }
+.sp-pcard-title:hover { color: var(--accent-c); }
+
+.sp-pcard-title::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+}
+
+.sp-livelink {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 17.5px;
+  padding: 6.5px 14.5px 6.5px 12px;
+  border-radius: 1099px;
+  background: color-mix(in srgb, var(--green) 12%, transparent);
+  color: var(--green);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.sp-livelink:hover {
+  background: color-mix(in srgb, var(--green) 20%, transparent);
+  color: var(--green);
+}
+
+.sp-livelink i { font-size: 14.5px; transition: transform .25s ease; }
+.sp-livelink:hover i { transform: translate(2px, -2px); }
+.sp-livelink .sp-blip { --accent-c: var(--green); }
+
+/* The gallery inside a card must sit under the stretched title overlay's
+   siblings but stay clickable for its own arrows and dots. */
+.sp-shot .sp-gallery { z-index: 1; }
+
+/* ==========================================================================
+   Page outro — closing quote and onward navigation
+   ========================================================================== */
+.sp-outro {
+  padding-top: clamp(33px, 4.4vw, 48px);
+  border-top: 1px solid var(--rule);
+}
+
+.sp-outro-quote {
+  position: relative;
+  margin: 0 0 clamp(26px, 3.52vw, 37px);
+  padding-left: 37px;
+  max-width: min(60ch, 100%);
+}
+
+.sp-outro-quote i {
+  position: absolute;
+  top: 2px;
+  left: 0;
+  font-size: 22px;
+  color: color-mix(in srgb, var(--blue) 55%, transparent);
+}
+
+.sp-outro-quote blockquote {
+  margin: 0;
+  font-family: var(--font-display), var(--font-sans), system-ui, sans-serif;
+  font-size: clamp(17.5px, 2.09vw, 23px);
+  line-height: 1.4;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+
+.sp-outro-quote figcaption {
+  margin-top: 11px;
+  font-size: 14px;
+  color: var(--faint);
+}
+
+.sp-outro-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.sp-outro-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 16.5px;
+  border-radius: 1099px;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--mute);
+  transition: color .2s ease, border-color .2s ease, transform .2s ease;
+}
+
+.sp-outro-link i { font-size: 14.5px; transition: transform .25s ease; }
+
+.sp-outro-link:hover {
+  color: var(--ink);
+  border-color: color-mix(in srgb, var(--blue) 50%, transparent);
+  transform: translateY(-2px);
+}
+
+.sp-outro-link:hover i { transform: translateX(3px); }
+
+/* ==========================================================================
+   Admin — document slot
+   ========================================================================== */
+.cms-drop-doc {
+  border-style: solid;
+  padding: 15.5px;
+}
+
+.cms-doc {
+  display: flex;
+  align-items: center;
+  gap: 14.5px;
+}
+
+.cms-doc > i { font-size: 31px; color: var(--rose); flex-shrink: 0; }
+.cms-doc > div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3.3px; }
+
+.cms-doc strong {
+  font-size: 14.5px;
+  font-weight: 600;
+  word-break: break-all;
+}
+
+.cms-doc a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5.5px;
+  font-size: 13px;
+  color: var(--blue);
+}
+
+.cms-doc em { font-style: normal; font-size: 13px; color: var(--amber); }
+
+/* ==========================================================================
+   Responsive pass
+   Sizes are set in CSS pixels throughout, which is the right unit for this:
+   OS-level display scaling (Windows' 150% "recommended", macOS Retina) does
+   not change the CSS pixel — it renders the same CSS px larger. A layout built
+   on a normal 15–16px base therefore reads correctly on both, and browser zoom
+   stays the reader's own control on top of that.
+   ========================================================================== */
+
+/* --- About photo wall ------------------------------------------------------
+   Four across on desktop, as one row. Below that a 4-up row would put each
+   photo under ~140px, so it folds to a 2×2 block rather than shrinking.
+   -------------------------------------------------------------------------- */
+@media (max-width: 720px) {
+  .sp-photogrid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+}
+
+/* --- Tablet ---------------------------------------------------------------- */
+@media (max-width: 900px) {
+  /* The hero stops reserving a full screen once the layout stacks: portrait
+     above copy is tall enough that centring it in 100svh strands the content
+     below the fold. */
+  .sp-hero {
+    display: block;
+    min-height: 0;
+    padding-top: clamp(40px, 7.7vw, 62px);
+    padding-bottom: clamp(48px, 7.7vw, 70px);
+  }
+
+  .sp-hero-title { font-size: clamp(35px, 7.04vw, 48px); }
+  .sp-project-shot { aspect-ratio: 16 / 10; }
+}
+
+/* --- Phone ----------------------------------------------------------------- */
+@media (max-width: 640px) {
+  .sp-hero-title { font-size: clamp(32px, 9.02vw, 42px); }
+  .sp-hero-lead  { font-size: clamp(17.5px, 4.84vw, 20px); }
+  .sp-hero-body  { font-size: 16px; }
+
+  /* Full-width tap targets — 44px minimum, per the platform guidance both
+     iOS and Android publish. */
+  .sp-hero-cta { width: 100%; }
+  .sp-hero-cta .sp-btn { flex: 1 1 auto; justify-content: center; min-height: 48px; }
+
+  .sp-outro-link { min-height: 44px; }
+  .sp-navlink { min-height: 44px; display: inline-flex; align-items: center; }
+
+  /* Project cards are already one column here; drop the frame ratio so a
+     16/9 graphic is not reduced to a 60px-tall strip. */
+  .sp-shot, .sp-project-shot { aspect-ratio: 16 / 10; }
+}
+
+@media (max-width: 400px) {
+  .sp-photogrid { gap: 11px; }
+  .sp-hero-cta .sp-btn { font-size: 14.5px; padding-left: 15.5px; padding-right: 15.5px; }
+}
+
+/* ==========================================================================
+   Rotating quote
+   The crossfade is on the figure so the mark, the line and the attribution
+   move together rather than the text swapping under a static quote glyph.
+   ========================================================================== */
+.sp-outro-quote {
+  transition: opacity .4s ease;
+  min-height: 5.2em;
+}
+
+.sp-outro-quote[data-fading] { opacity: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sp-outro-quote { transition: none; }
 }

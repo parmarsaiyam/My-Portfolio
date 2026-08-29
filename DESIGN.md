@@ -203,6 +203,11 @@ and cramped at 66px — when the hero shrank, tracking eased from `-0.045em` to
 the space left below it, so the first screen is fully occupied without pushing
 content under the nav.
 
+Both project shots — `.sp-shot` on Home and `.sp-project-shot` on Projects —
+are **16 / 9**, matching the project graphics. They were 16/11 and 16/8; at
+those ratios an `object-fit: cover` crop clipped the title block that every one
+of those compositions carries in its top-left corner.
+
 ### Radii
 
 `999px` pills · `26px` reward/large panels · `24px` skill cards · `18px` tech
@@ -259,6 +264,16 @@ opens with it.
 **Image slot** — `ImageSlot` renders the real image when present and a labelled
 dashed placeholder when not, so unfilled design slots are visible rather than
 broken.
+
+**Project gallery** — `ProjectGallery` is the multi-shot variant of the image
+slot, used where a project needs more than one screenshot. Native horizontal
+scroll-snap does the work (swipe on touch, trackpad on desktop); arrows and dots
+are layered on for pointer users, and the active slide is derived from real
+`scrollLeft` so a swipe, a fling and an arrow press always agree. Each slide is
+an `ImageSlot`, so a missing file degrades to the standard placeholder. Arrows
+are hover-revealed where a pointer exists and permanently visible on touch. It
+belongs inside `.sp-project-shot` on the Projects page — **not** inside the Home
+cards, which are wrapped in a `<Link>` and cannot legally contain buttons.
 
 **Scroll reward** — `ScrollReward` fires once at the bottom of a page via
 IntersectionObserver (`threshold: 0.45`), radiating 14 pre-computed sparks.
@@ -475,10 +490,14 @@ block, and `.rv-scroll*` on anything that should reveal. Add the route to
 
 ## 15. Open items
 
-- **Design-project assets** need `/design-login` from an interactive session:
-  `public/images/bike.jpg`, `public/images/lake.jpg` (the About grid falls back
-  to placeholders), `public/resume-saiyam-parmar.pdf`, and 8 project
-  screenshots.
+- **Project shots are wired but not yet on disk.** All five paths are
+  referenced (`prompt-automation`, `performance-gate`, `kanchan-delivery`,
+  `kanchan-live`, `unit-test-automation`); until the files land, `ImageSlot`
+  shows its placeholder. Save the sources as PNG in `public/images/` under those
+  exact basenames and run `npm run optimize:images`.
+- **Remaining design-project assets** need `/design-login` from an interactive
+  session: `public/images/bike.jpg`, `public/images/lake.jpg` (the About grid
+  falls back to placeholders) and `public/resume-saiyam-parmar.pdf`.
 - **AWS mark** — drop an official SVG into `scripts/vendor/` and the generator
   will wire it like Playwright.
 - **Phosphor loads from a CDN.** Two `unpkg` stylesheets in `app/layout.tsx` are

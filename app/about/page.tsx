@@ -4,7 +4,8 @@ import Link from "next/link"
 import { PageShell } from "@/components/site/page-shell"
 import { PageHeader } from "@/components/site/page-header"
 import { ImageSlot } from "@/components/site/image-slot"
-import { ScrollReward } from "@/components/site/scroll-reward"
+import { PageOutro } from "@/components/site/page-outro"
+import { getImages } from "@/lib/cms/store"
 
 export const metadata: Metadata = {
   title: "About | Saiyam Parmar",
@@ -14,11 +15,12 @@ export const metadata: Metadata = {
 
 const accent = (color: string) => ({ "--accent-c": color }) as React.CSSProperties
 
+/** The files behind these are whatever /admin last uploaded to each slot. */
 const PHOTOS = [
-  { rot: "-2.5deg", delay: ".05s", src: "/images/bike.webp" },
-  { rot: "1.8deg", delay: ".13s", src: "/images/lake.webp" },
-  { rot: "-1.4deg", delay: ".21s", src: undefined },
-  { rot: "2.6deg", delay: ".29s", src: undefined },
+  { rot: "-2.5deg", delay: ".05s", slot: "about-photo-1" },
+  { rot: "1.8deg", delay: ".13s", slot: "about-photo-2" },
+  { rot: "-1.4deg", delay: ".21s", slot: "about-photo-3" },
+  { rot: "2.6deg", delay: ".29s", slot: "about-photo-4" },
 ]
 
 const CARDS: { icon: string; label: string; color: string; body: React.ReactNode }[] = [
@@ -28,7 +30,7 @@ const CARDS: { icon: string; label: string; color: string; body: React.ReactNode
     color: "var(--blue)",
     body: (
       <>
-        Analyst at <strong>Aithon Solutions</strong> — an AI-driven fintech in alternative
+        Analyst at <strong>Aithon Solutions</strong>, an AI-driven fintech in alternative
         investment markets. Single point of contact for product quality and performance across
         the company.
       </>
@@ -40,7 +42,7 @@ const CARDS: { icon: string; label: string; color: string; body: React.ReactNode
     color: "var(--orange)",
     body: (
       <>
-        A <strong>prompt-driven automation framework</strong> — an LLM plans and authors the
+        A <strong>prompt-driven automation framework</strong>. An LLM plans and authors the
         scenarios, Cucumber structures them, Playwright runs them, Allure reports them. Anyone on
         the team adds coverage without writing code.
       </>
@@ -52,7 +54,7 @@ const CARDS: { icon: string; label: string; color: string; body: React.ReactNode
     color: "var(--green)",
     body: (
       <>
-        <strong>Kanchan Marble Arts</strong> — a business product taken from market research
+        <strong>Kanchan Marble Arts</strong>, a business product I carried from market research
         through scope, design, build, testing and deployment by one person. In production today.
       </>
     ),
@@ -63,7 +65,7 @@ const CARDS: { icon: string; label: string; color: string; body: React.ReactNode
     color: "var(--amber)",
     body: (
       <>
-        Own performance engineering end to end — k6 and JMeter profiles in CI with{" "}
+        Own performance engineering end to end: k6 and JMeter profiles in CI with{" "}
         <strong>p95/p99 and throughput budgets</strong> that fail the build, plus
         release-over-release benchmarks behind capacity decisions.
       </>
@@ -78,34 +80,40 @@ const HABITS = [
   { icon: "ph-fill ph-film-slate", label: "Photo & video", color: "var(--purple)" },
 ]
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const photos = await getImages(PHOTOS.map((p) => p.slot))
+
   return (
     <PageShell variant="about">
       <main
         className="sp-wrap sp-page"
       >
-        <PageHeader emoji="💬" title="About Me" titleMarginBottom="clamp(30px, 4.5vw, 48px)" />
+        <PageHeader emoji="💬" title="About Me" titleMarginBottom="clamp(33px, 4.95vw, 53px)" />
 
         <div
+          className="sp-photogrid"
           style={{
             display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(min(200px, 45%), 1fr))",
-            gap: "clamp(14px, 2.2vw, 26px)",
-            marginBottom: "clamp(40px, 5.5vw, 64px)",
+            gridTemplateColumns: "repeat(4, minmax(0, 1fr))",
+            gap: "clamp(15.5px, 2.42vw, 29px)",
+            marginBottom: "clamp(44px, 6.05vw, 70px)",
           }}
         >
-          {PHOTOS.map((p, i) => (
-            <div key={i} className="sp-photo-wrap" style={{ animationDelay: p.delay }}>
-              <div className="sp-photo" style={{ ["--rot" as string]: p.rot }}>
-                <ImageSlot placeholder="Add a photo" src={p.src} alt="" />
+          {PHOTOS.map((p, i) => {
+            const photo = photos[p.slot]
+            return (
+              <div key={i} className="sp-photo-wrap" style={{ animationDelay: p.delay }}>
+                <div className="sp-photo" style={{ ["--rot" as string]: p.rot }}>
+                  <ImageSlot placeholder={photo.placeholder} src={photo.src} alt={photo.alt} />
+                </div>
               </div>
-            </div>
-          ))}
+            )
+          })}
         </div>
 
         <p
           style={{
-            fontSize: "clamp(16px, 1.9vw, 19px)",
+            fontSize: "clamp(17.5px, 2.09vw, 21px)",
             color: "var(--mute)",
             margin: "0 0 clamp(34px, 4.5vw, 52px)",
             maxWidth: "78ch",
@@ -113,7 +121,7 @@ export default function AboutPage() {
           } as React.CSSProperties}
         >
           {"I'm "}
-          <strong style={{ color: "var(--ink)", fontWeight: 700 }}>Saiyam Parmar</strong> — a{" "}
+          <strong style={{ color: "var(--ink)", fontWeight: 700 }}>Saiyam Parmar</strong>, a{" "}
           <span style={{ color: "var(--blue)", fontWeight: 600 }}>product engineer</span> who takes
           something from an idea to a running system and then keeps it standing. I plan the
           sprints, design the flows, write the code, own the deploys, and attack the result until I
@@ -132,8 +140,8 @@ export default function AboutPage() {
           style={{
             display: "grid",
             gridTemplateColumns: "repeat(auto-fit, minmax(min(300px, 100%), 1fr))",
-            gap: "clamp(14px, 2vw, 20px)",
-            marginBottom: "clamp(34px, 4.5vw, 52px)",
+            gap: "clamp(15.5px, 2.2vw, 22px)",
+            marginBottom: "clamp(37px, 4.95vw, 57px)",
           }}
         >
           {CARDS.map((c, i) => (
@@ -142,11 +150,11 @@ export default function AboutPage() {
               className="sp-card sp-card-hover rv-scroll-c"
               style={{ ...accent(c.color), animationDelay: `${(i * 0.06).toFixed(2)}s` }}
             >
-              <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "14px" }}>
-                <i className={c.icon} style={{ fontSize: "18px", color: c.color }} />
+              <div style={{ display: "flex", alignItems: "center", gap: "11px", marginBottom: "15.5px" }}>
+                <i className={c.icon} style={{ fontSize: "20px", color: c.color }} />
                 <h3
                   style={{
-                    fontSize: "12.5px",
+                    fontSize: "14px",
                     fontWeight: 700,
                     letterSpacing: ".14em",
                     textTransform: "uppercase",
@@ -157,14 +165,14 @@ export default function AboutPage() {
                   {c.label}
                 </h3>
               </div>
-              <p style={{ margin: 0, fontSize: "15px", color: "var(--mute)" }}>{c.body}</p>
+              <p style={{ margin: 0, fontSize: "16.5px", color: "var(--mute)" }}>{c.body}</p>
             </div>
           ))}
         </div>
 
         <p
           style={{
-            fontSize: "16px",
+            fontSize: "17.5px",
             color: "var(--mute)",
             margin: "0 0 20px",
             maxWidth: "78ch",
@@ -188,7 +196,7 @@ export default function AboutPage() {
 
         <p
           style={{
-            fontSize: "16px",
+            fontSize: "17.5px",
             color: "var(--mute)",
             margin: "0 0 clamp(34px, 4.5vw, 52px)",
             maxWidth: "78ch",
@@ -196,8 +204,8 @@ export default function AboutPage() {
           } as React.CSSProperties}
         >
           Away from the screen it&rsquo;s the gym five days a week, a hike every couple of months,
-          bikes and engines, and photo and video editing — graphic design is what I&rsquo;m
-          learning right now. The pattern is the same everywhere: take a thing apart, understand
+          bikes and engines, and photo and video editing. Graphic design is the thing I&rsquo;m
+          picking up right now. The pattern is the same everywhere: take a thing apart, understand
           why it behaves the way it does, put it back together better.
         </p>
 
@@ -205,8 +213,8 @@ export default function AboutPage() {
           style={{
             display: "grid",
             gridTemplateColumns: "repeat(auto-fit, minmax(min(150px, 45%), 1fr))",
-            gap: "clamp(12px, 1.8vw, 16px)",
-            marginBottom: "clamp(34px, 4.5vw, 52px)",
+            gap: "clamp(13px, 1.98vw, 17.5px)",
+            marginBottom: "clamp(37px, 4.95vw, 57px)",
           }}
         >
           {HABITS.map((h, i) => (
@@ -229,15 +237,7 @@ export default function AboutPage() {
           </Link>
         </div>
 
-        <ScrollReward
-          title="Now you know the whole story"
-          body="That is the work, the habits and the reasoning behind both. If any of it lines up with what you are building, the fastest route is a message."
-        >
-          <Link href="/contact" className="sp-btn sp-btn-primary">
-            Start a conversation
-            <i className="ph ph-arrow-right" />
-          </Link>
-        </ScrollReward>
+        <PageOutro current="/about" />
       </main>
     </PageShell>
   )

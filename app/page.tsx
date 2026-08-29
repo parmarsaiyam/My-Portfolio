@@ -2,10 +2,14 @@ import type React from "react"
 import Link from "next/link"
 import { PageShell } from "@/components/site/page-shell"
 import { ImageSlot } from "@/components/site/image-slot"
-import { ScrollReward } from "@/components/site/scroll-reward"
-import { RESUME_URL, TILE, type TileName } from "@/components/site/site-config"
+import { Reveal } from "@/components/site/reveal"
+import { SplitWords } from "@/components/site/split-words"
+import { PageOutro } from "@/components/site/page-outro"
+import { ProjectGallery } from "@/components/site/project-gallery"
+import { TILE, type TileName } from "@/components/site/site-config"
 import { TechIcon } from "@/components/site/tech-icon"
 import { BRAND_ICONS, type BrandName } from "@/components/site/brand-icons"
+import { getDocumentUrl, getImages } from "@/lib/cms/store"
 
 /** Custom properties aren't in React.CSSProperties, so cast at the boundary. */
 const accent = (color: string) => ({ "--accent-c": color }) as React.CSSProperties
@@ -21,7 +25,12 @@ const PROJECTS: {
   tiles: Tile[]
   tags: string[]
   more?: string
-  slot: string
+  /** Registry keys — the files behind them are whatever /admin last uploaded. */
+  slots: string[]
+  /** Rotation interval for a multi-shot card. */
+  autoPlayMs?: number
+  /** Rendered as a separate link inside the card, above the card-wide one. */
+  live?: { href: string; label: string }
 }[] = [
   {
     href: "/projects#framework",
@@ -38,7 +47,7 @@ const PROJECTS: {
     ],
     tags: ["Claude Code", "Playwright", "Cucumber"],
     more: "+3 more",
-    slot: "Allure report screenshot",
+    slots: ["project-framework"],
   },
   {
     href: "/projects#performance",
@@ -54,7 +63,7 @@ const PROJECTS: {
     ],
     tags: ["k6", "JMeter", "CI/CD"],
     more: "+2 more",
-    slot: "k6 or JMeter dashboard",
+    slots: ["project-performance"],
   },
   {
     href: "/projects#kanchan",
@@ -62,7 +71,7 @@ const PROJECTS: {
     kicker: "Shipped Solo · Live",
     title: "Kanchan Marble Arts",
     blurb:
-      "A live business product taken from market research to production by one person — scope, design, build, test, deploy.",
+      "A live business product I took from market research to production on my own: scope, design, build, test, deploy.",
     tiles: [
       { icon: "ph-fill ph-pen-nib", tile: "neutral" },
       { icon: "ph-fill ph-code", tile: "blue" },
@@ -70,7 +79,9 @@ const PROJECTS: {
     ],
     tags: ["Next.js", "UI/UX", "SEO"],
     more: "+2 more",
-    slot: "kanchanmarblearts.com screenshot",
+    slots: ["project-kanchan", "project-kanchan-live"],
+    autoPlayMs: 4000,
+    live: { href: "https://kanchanmarblearts.com", label: "kanchanmarblearts.com" },
   },
   {
     href: "/projects#datatools",
@@ -78,13 +89,13 @@ const PROJECTS: {
     kicker: "Internal Tooling",
     title: "Test Data Generation Suite",
     blurb:
-      "Python utilities producing large, relationally valid datasets on demand — roughly 80% less prep, bulk scenarios unblocked.",
+      "Python utilities that spin up large, relationally valid datasets on demand. Prep time fell by around 80%, and bulk scenarios stopped being a blocker.",
     tiles: [
       { icon: "ph-fill ph-file-py", tile: "amber" },
       { icon: "ph-fill ph-database", tile: "rose" },
     ],
     tags: ["Python", "SQL", "MySQL"],
-    slot: "Generator output or schema",
+    slots: ["project-datatools"],
   },
 ]
 
@@ -178,141 +189,78 @@ const SKILL_GROUPS: { title: string; color: string; items: string[] }[] = [
   },
 ]
 
-export default function HomePage() {
+const BADGES = [
+  { label: "Open to Full-time Roles", color: "var(--green)" },
+  { label: "Product Engineer", color: "var(--blue)" },
+  { label: "SDET", color: "var(--purple)" },
+]
+
+export default async function HomePage() {
+  const [images, resumeUrl] = await Promise.all([
+    getImages(["hero-portrait", ...PROJECTS.flatMap((p) => p.slots)]),
+    getDocumentUrl("resume"),
+  ])
+  const portrait = images["hero-portrait"]
+
   return (
     <PageShell>
       {/* ---------------------------------------------------------------- Hero */}
-      <header className="sp-wrap sp-hero">
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(min(240px, 100%), 1fr))",
-            gap: "clamp(28px, 4vw, 64px)",
-            alignItems: "center",
-          }}
-        >
+      <header className="sp-wrap-narrow sp-hero">
+        <div className="sp-hero-row">
           <div
-            style={{
-              position: "relative",
-              width: "min(250px, 72vw)",
-              justifySelf: "center",
-              animation: "rvs .9s cubic-bezier(.2,.7,.2,1) both",
-            }}
+            className="sp-avatar sp-magnetic"
+            style={{ animation: "rvs .8s cubic-bezier(.2,.7,.2,1) both" }}
           >
             <div aria-hidden="true" className="sp-aura" />
-            <div
-              aria-hidden="true"
-              style={{
-                position: "absolute",
-                inset: "-6%",
-                borderRadius: "50%",
-                background:
-                  "radial-gradient(circle, transparent 58%, color-mix(in srgb, var(--blue) 22%, transparent) 100%)",
-                opacity: "var(--halo-opacity)",
-                animation: "halo 6s ease-in-out infinite",
-              }}
-            />
-            <div
-              className="sp-portrait"
-              style={{
-                position: "relative",
-                aspectRatio: "1",
-                borderRadius: "50%",
-                overflow: "hidden",
-                border: "1px solid var(--rule)",
-              }}
-            >
-              <img
-                src="/images/saiyam-photo.webp"
-                width={437}
-                height={437}
-                alt="Saiyam Parmar"
-                style={{
-                  width: "100%",
-                  height: "100%",
-                  objectFit: "cover",
-                  objectPosition: "50% 12%",
-                }}
+            <div className="sp-avatar-frame">
+              <ImageSlot
+                src={portrait.src}
+                alt={portrait.alt || "Saiyam Parmar"}
+                placeholder={portrait.placeholder}
               />
             </div>
           </div>
 
-          <div style={{ minWidth: 0, gridColumn: "span 2" }}>
-            <div
-              style={{
-                display: "flex",
-                flexWrap: "wrap",
-                gap: "9px",
-                marginBottom: "clamp(20px, 3vw, 28px)",
-              }}
-            >
-              <span
-                className="sp-pill sp-pill-status"
-                style={{ ...accent("var(--green)"), animation: "rv .7s .05s cubic-bezier(.2,.7,.2,1) both" }}
-              >
-                <span className="sp-blip" />
-                Open to Full-time Roles
-              </span>
-              <span
-                className="sp-pill"
-                style={{ ...accent("var(--purple)"), animation: "rv .7s .12s cubic-bezier(.2,.7,.2,1) both" }}
-              >
-                Product Engineer
-              </span>
-              <span
-                className="sp-pill"
-                style={{ ...accent("var(--green)"), animation: "rv .7s .19s cubic-bezier(.2,.7,.2,1) both" }}
-              >
-                SDET
-              </span>
+          <div className="sp-hero-copy">
+            <div className="sp-hero-badges">
+              {BADGES.map((b, i) => (
+                <span
+                  key={b.label}
+                  className="sp-pill"
+                  style={{
+                    ...accent(b.color),
+                    animation: `rv .6s ${0.05 + i * 0.06}s cubic-bezier(.2,.7,.2,1) both`,
+                  }}
+                >
+                  {b.label}
+                </span>
+              ))}
             </div>
 
-            <h1
-              className="sp-hero-title"
-              style={{
-                fontSize: "clamp(34px, 6.1vw, 66px)",
-                fontWeight: 800,
-                lineHeight: 1,
-                letterSpacing: "-0.038em",
-                margin: "0 0 clamp(20px, 3vw, 28px)",
-              }}
-            >
-              {"I'm Saiyam Parmar"}
+            <h1 className="sp-hero-title">
+              <SplitWords text="I'm Saiyam Parmar" start={0.18} step={0.075} />
             </h1>
 
             <p
-              style={{
-                fontSize: "clamp(17px, 2.05vw, 23px)",
-                fontWeight: 500,
-                lineHeight: 1.5,
-                letterSpacing: "-0.02em",
-                margin: "0 0 clamp(20px, 3vw, 28px)",
-                maxWidth: "44ch",
-                animation: "rv .9s .2s cubic-bezier(.2,.7,.2,1) both",
-              }}
+              className="sp-hero-lead"
+              style={{ animation: "rv .8s .42s cubic-bezier(.2,.7,.2,1) both" }}
             >
               Product engineer building{" "}
               <span className="sp-mark" style={accent("var(--blue)")}>
                 test automation
               </span>{" "}
               and{" "}
-              <span className="sp-mark" style={accent("var(--purple)")}>
+              <span className="sp-mark" style={accent("var(--blue)")}>
                 products
               </span>{" "}
               from zero-to-one.
             </p>
 
             <p
-              style={{
-                fontSize: "15.5px",
-                color: "var(--mute)",
-                margin: "0 0 clamp(28px, 4vw, 38px)",
-                maxWidth: "68ch",
-                textWrap: "pretty",
-                animation: "rv .9s .28s cubic-bezier(.2,.7,.2,1) both",
-              } as React.CSSProperties}
+              className="sp-hero-body"
+              style={{ animation: "rv .8s .5s cubic-bezier(.2,.7,.2,1) both" }}
             >
-              I design the flows, run the sprints, write the code and own the deploys — then I
+              I design the flows, run the sprints, write the code and own the deploys. Then I
               built a <span className="sp-mark-plain">prompt-driven automation framework</span> so
               anyone on the team can generate and run a full suite from one sentence. Three years
               across <span className="sp-mark-plain">EdTech and AI fintech</span>, owning{" "}
@@ -321,19 +269,15 @@ export default function HomePage() {
             </p>
 
             <div
-              style={{
-                display: "flex",
-                flexWrap: "wrap",
-                gap: "10px",
-                animation: "rv .9s .36s cubic-bezier(.2,.7,.2,1) both",
-              }}
+              className="sp-hero-cta"
+              style={{ animation: "rv .8s .58s cubic-bezier(.2,.7,.2,1) both" }}
             >
               <Link href="/projects" className="sp-btn sp-btn-primary">
                 View Projects
                 <i className="ph ph-arrow-right" />
               </Link>
               <a
-                href={RESUME_URL}
+                href={resumeUrl ?? "#"}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="sp-btn sp-btn-ghost"
@@ -351,59 +295,102 @@ export default function HomePage() {
       </header>
 
       {/* ------------------------------------------------------------ Projects */}
-      <section className="sp-wrap sp-section">
+      <section className="sp-wrap-narrow sp-section">
         <div className="sp-sec-head">
           <h2>Projects</h2>
           <span className="sp-sec-rule" />
         </div>
 
-        <div style={{ display: "grid", gap: "clamp(16px, 2.2vw, 22px)" }}>
-          {PROJECTS.map((p) => (
-            <Link key={p.href} href={p.href} className="sp-pcard rv-scroll" style={accent(p.accent)}>
-              <div style={{ minWidth: 0 }}>
-                <div className="sp-kicker">{p.kicker}</div>
-                <h3>{p.title}</h3>
-                <p>{p.blurb}</p>
+        <div style={{ display: "grid", gap: "clamp(31px, 4.4vw, 53px)" }}>
+          {PROJECTS.map((p, i) => {
+            const shots = p.slots.map((k) => images[k])
+            return (
+              <Reveal key={p.href} delay={i * 0.06}>
+                {/* An <article> rather than a <Link>: the Kanchan card carries
+                    its own external link, and an anchor cannot nest inside an
+                    anchor. The card-wide target is a stretched overlay on the
+                    title link instead, which the live link then sits above. */}
+                <article className="sp-pcard sp-spot" style={accent(p.accent)}>
+                  <div style={{ minWidth: 0 }}>
+                    <div className="sp-kicker">{p.kicker}</div>
+                    <h3>
+                      <Link href={p.href} className="sp-pcard-title">
+                        {p.title}
+                      </Link>
+                    </h3>
+                    <p>{p.blurb}</p>
 
-                <div
-                  style={{
-                    display: "flex",
-                    flexWrap: "wrap",
-                    gap: "10px",
-                    marginBottom: "20px",
-                  }}
-                >
-                  {p.tiles.map((t) => (
-                    <span
-                      key={t.icon}
-                      className="sp-icontile"
-                      style={TILE[t.tile]}
+                    <div
+                      style={{
+                        display: "flex",
+                        flexWrap: "wrap",
+                        gap: "9px",
+                        marginBottom: "20px",
+                      }}
                     >
-                      <i className={t.icon} />
-                    </span>
-                  ))}
-                </div>
+                      {p.tiles.map((t) => (
+                        <span key={t.icon} className="sp-icontile" style={TILE[t.tile]}>
+                          <i className={t.icon} />
+                        </span>
+                      ))}
+                    </div>
 
-                <div style={{ display: "flex", flexWrap: "wrap", gap: "7px" }}>
-                  {p.tags.map((t) => (
-                    <span key={t} className="sp-tag">
-                      {t}
-                    </span>
-                  ))}
-                  {p.more && <span className="sp-tag sp-tag-more">{p.more}</span>}
-                </div>
-              </div>
+                    <div
+                      style={{ display: "flex", flexWrap: "wrap", gap: "7.5px", alignItems: "center" }}
+                    >
+                      {p.tags.map((t) => (
+                        <span key={t} className="sp-tag">
+                          {t}
+                        </span>
+                      ))}
+                      {p.more && <span className="sp-tag sp-tag-more">{p.more}</span>}
+                    </div>
 
-              <div className="sp-shot">
-                <ImageSlot placeholder={p.slot} />
-              </div>
-            </Link>
-          ))}
+                    {p.live && (
+                      <a
+                        href={p.live.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="sp-livelink"
+                      >
+                        <span className="sp-blip" />
+                        {p.live.label}
+                        <i className="ph ph-arrow-up-right" />
+                      </a>
+                    )}
+                  </div>
+
+                  <div className="sp-shot">
+                    {shots.length > 1 ? (
+                      <ProjectGallery
+                        label={p.title}
+                        images={shots}
+                        autoPlayMs={p.autoPlayMs}
+                        fit="contain"
+                      />
+                    ) : (
+                      <>
+                        <ImageSlot
+                          placeholder={shots[0].placeholder}
+                          src={shots[0].src}
+                          alt={shots[0].alt}
+                          fit="contain"
+                        />
+                        <span className="sp-shot-veil" aria-hidden="true">
+                          View project <i className="ph ph-arrow-right" />
+                        </span>
+                      </>
+                    )}
+                  </div>
+                </article>
+              </Reveal>
+            )
+          })}
         </div>
       </section>
 
       {/* ---------------------------------------------------------- Tech stack */}
-      <section className="sp-wrap sp-section">
+      <section className="sp-wrap-narrow sp-section">
         <div className="sp-sec-head">
           <h2>Tech Stack</h2>
           <span className="sp-sec-rule" />
@@ -412,60 +399,54 @@ export default function HomePage() {
           {TECH.map((t, i) => {
             const mark = t.brand ? BRAND_ICONS[t.brand] : null
             return (
-              <div
+              <Reveal
                 key={t.label}
-                className="sp-tech rv-scroll-s"
+                kind="scale"
+                delay={(i % 6) * 0.05}
+                className="sp-tech"
                 style={
                   {
                     "--brand-dark": mark ? mark.dark : t.color,
                     "--brand-light": mark ? mark.light : t.color,
-                    animationDelay: `${(i * 0.04).toFixed(2)}s`,
                   } as React.CSSProperties
                 }
               >
                 <TechIcon brand={t.brand} phosphor={t.phosphor} />
                 <span>{t.label}</span>
-              </div>
+              </Reveal>
             )
           })}
         </div>
       </section>
 
       {/* -------------------------------------------------------- Skill groups */}
-      <section className="sp-wrap sp-section-tight">
+      <section className="sp-wrap-narrow sp-section-tight">
         <div className="sp-skillgrid">
           {SKILL_GROUPS.map((g, i) => (
-            <div
+            <Reveal
               key={g.title}
-              className="sp-skill rv-scroll-c"
-              style={{ ...accent(g.color), animationDelay: `${(i * 0.06).toFixed(2)}s` }}
+              delay={(i % 2) * 0.08}
+              className="sp-skill sp-spot"
+              style={accent(g.color)}
             >
               <div className="sp-skill-head">
                 <span className="sp-skill-dot" />
                 <h3>{g.title}</h3>
               </div>
-              <div style={{ display: "flex", flexWrap: "wrap", gap: "9px" }}>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: "10px" }}>
                 {g.items.map((s) => (
                   <span key={s} className="sp-chip">
                     {s}
                   </span>
                 ))}
               </div>
-            </div>
+            </Reveal>
           ))}
         </div>
       </section>
 
-      <section className="sp-wrap" style={{ paddingBottom: "clamp(64px, 8vw, 110px)" }}>
-        <ScrollReward
-          title="You read the whole thing"
-          body="Most people bounce at the hero. Since you are still here — the deep dives on each project go a lot further than these cards do."
-        >
-          <Link href="/projects" className="sp-btn sp-btn-primary">
-            Read the case studies
-            <i className="ph ph-arrow-right" />
-          </Link>
-        </ScrollReward>
+      <section className="sp-wrap-narrow" style={{ paddingBottom: "clamp(62px, 7.7vw, 106px)" }}>
+        <PageOutro current="/" />
       </section>
     </PageShell>
   )

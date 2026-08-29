@@ -3,7 +3,8 @@ import type { Metadata } from "next"
 import { PageShell } from "@/components/site/page-shell"
 import { PageHeader } from "@/components/site/page-header"
 import { ContactForm } from "@/components/site/contact-form"
-import { RESUME_URL, TILE, type TileName } from "@/components/site/site-config"
+import { TILE, type TileName } from "@/components/site/site-config"
+import { getDocumentUrl } from "@/lib/cms/store"
 
 export const metadata: Metadata = {
   title: "Contact | Saiyam Parmar",
@@ -23,6 +24,8 @@ type Channel = {
   value: string
   trailing?: string
   breakAll?: boolean
+  /** CMS slot supplying `href` at render time, for the résumé row. */
+  slot?: string
 }
 
 const CHANNELS: Channel[] = [
@@ -68,7 +71,8 @@ const CHANNELS: Channel[] = [
     breakAll: true,
   },
   {
-    href: RESUME_URL,
+    href: "",  // filled from the CMS at render time
+    slot: "resume",
     external: true,
     color: "var(--rose)",
     icon: "ph-fill ph-file-pdf",
@@ -128,9 +132,17 @@ function ChannelCard({ c, delay }: { c: Channel; delay: string }) {
   )
 }
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const resumeUrl = await getDocumentUrl("resume")
+
+  // The résumé link points at whatever PDF /admin last uploaded; if there is
+  // none, the row is dropped rather than offering a dead download.
+  const channels = CHANNELS.map((c) =>
+    c.slot === "resume" ? { ...c, href: resumeUrl ?? "" } : c,
+  ).filter((c) => c.href)
+
   return (
-    <PageShell variant="contact" fill>
+    <PageShell variant="contact" fill adminLink>
       <main
         className="sp-wrap sp-page"
         style={{ width: "100%", boxSizing: "border-box" }}
@@ -141,7 +153,7 @@ export default function ContactPage() {
           leadMaxWidth="66ch"
           lead={
             <>
-              Reach out over email or fill in the form below — I&rsquo;ll get back to you{" "}
+              Reach out over email or fill in the form below. I&rsquo;ll get back to you{" "}
               <span style={{ color: "var(--green)", fontWeight: 600 }}>within a day</span>. Roles,
               freelance builds, or a system that needs someone to own it end to end.
             </>
@@ -152,8 +164,8 @@ export default function ContactPage() {
           className="sp-pill"
           style={{
             ...accent("var(--blue)"),
-            marginTop: "20px",
-            marginBottom: "clamp(32px, 4.5vw, 48px)",
+            marginTop: "22px",
+            marginBottom: "clamp(35px, 4.95vw, 53px)",
             animation: "rv .8s .16s cubic-bezier(.2,.7,.2,1) both",
           }}
         >
@@ -165,14 +177,14 @@ export default function ContactPage() {
           style={{
             display: "grid",
             gridTemplateColumns: "repeat(auto-fit, minmax(min(320px, 100%), 1fr))",
-            gap: "clamp(16px, 2.4vw, 24px)",
+            gap: "clamp(17.5px, 2.64vw, 26px)",
             alignItems: "start",
           }}
         >
           <ContactForm />
 
-          <div style={{ display: "grid", gap: "clamp(12px, 1.8vw, 16px)" }}>
-            {CHANNELS.map((c, i) => (
+          <div style={{ display: "grid", gap: "clamp(13px, 1.98vw, 17.5px)" }}>
+            {channels.map((c, i) => (
               <ChannelCard key={c.kicker} c={c} delay={`${(0.14 + i * 0.06).toFixed(2)}s`} />
             ))}
           </div>

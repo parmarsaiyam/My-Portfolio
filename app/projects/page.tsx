@@ -5,13 +5,15 @@ import Link from "next/link"
 import { PageShell } from "@/components/site/page-shell"
 import { PageHeader } from "@/components/site/page-header"
 import { ImageSlot } from "@/components/site/image-slot"
-import { ScrollReward } from "@/components/site/scroll-reward"
+import { ProjectGallery } from "@/components/site/project-gallery"
+import { PageOutro } from "@/components/site/page-outro"
 import { TILE, type TileName } from "@/components/site/site-config"
+import { getImages } from "@/lib/cms/store"
 
 export const metadata: Metadata = {
   title: "Projects | Saiyam Parmar",
   description:
-    "Four systems designed and built end to end — a prompt-driven automation framework, a CI performance gate, a live business product, and a test data suite.",
+    "Four systems designed and built end to end: a prompt-driven automation framework, a CI performance gate, a live business product, and a test data suite.",
 }
 
 const accent = (color: string) => ({ "--accent-c": color }) as React.CSSProperties
@@ -37,7 +39,7 @@ function FeatureTile({ f, delay }: { f: Feature; delay: string }) {
       {f.kicker ? (
         <div className="sp-feature-kicker">{f.kicker}</div>
       ) : (
-        <div style={{ height: "16px" }} />
+        <div style={{ height: "17.5px" }} />
       )}
       <div className="sp-feature-title">{f.title}</div>
       <div className="sp-feature-note">{f.note}</div>
@@ -47,7 +49,7 @@ function FeatureTile({ f, delay }: { f: Feature; delay: string }) {
 
 function Tags({ items, marginBottom }: { items: string[]; marginBottom?: string }) {
   return (
-    <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", marginBottom }}>
+    <div style={{ display: "flex", flexWrap: "wrap", gap: "9px", marginBottom }}>
       {items.map((t) => (
         <span key={t} className="sp-tagpill">
           {t}
@@ -188,7 +190,7 @@ const OUTCOMES = [
     icon: "ph-fill ph-compass-tool",
     label: "Design call",
     color: "var(--blue)",
-    body: "Output is real code in the repo — reviewable, editable, diffable. Not a black box.",
+    body: "Output is real code in the repo, so it is reviewable, editable and diffable. Not a black box.",
   },
 ]
 
@@ -196,11 +198,21 @@ const featureGrid = (min: string) =>
   ({
     display: "grid",
     gridTemplateColumns: `repeat(auto-fit, minmax(min(${min}, 100%), 1fr))`,
-    gap: "13px",
-    marginBottom: "26px",
+    gap: "14.5px",
+    marginBottom: "29px",
   }) as React.CSSProperties
 
-export default function ProjectsPage() {
+const SLOTS = [
+  "project-framework",
+  "project-performance",
+  "project-kanchan",
+  "project-kanchan-live",
+  "project-datatools",
+] as const
+
+export default async function ProjectsPage() {
+  const images = await getImages([...SLOTS])
+
   return (
     <PageShell variant="projects">
       <main
@@ -222,19 +234,19 @@ export default function ProjectsPage() {
         <div
           style={{
             display: "grid",
-            gap: "clamp(18px, 2.6vw, 26px)",
-            marginTop: "clamp(34px, 4.5vw, 50px)",
+            gap: "clamp(20px, 2.86vw, 29px)",
+            marginTop: "clamp(37px, 4.95vw, 55px)",
           }}
         >
           {/* ------------------------------------------------------ Framework */}
           <article id="framework" className="sp-project rv-scroll" style={accent("var(--blue)")}>
             <div className="sp-project-shot">
-              <ImageSlot placeholder="Allure report or generated feature file" />
+              <ImageSlot {...images["project-framework"]} fit="contain" />
             </div>
             <div className="sp-project-body">
-              <div style={{ display: "flex", flexWrap: "wrap", gap: "9px", marginBottom: "16px" }}>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: "10px", marginBottom: "17.5px" }}>
                 <span className="sp-badge">
-                  <i className="ph-fill ph-star" style={{ fontSize: "12px" }} />
+                  <i className="ph-fill ph-star" style={{ fontSize: "13px" }} />
                   Flagship
                 </span>
                 <span className="sp-badge" style={accent("var(--green)")}>
@@ -244,14 +256,14 @@ export default function ProjectsPage() {
               <h2>Prompt-Driven Automation Framework</h2>
               <p
                 style={{
-                  fontSize: "16px",
+                  fontSize: "17.5px",
                   color: "var(--mute)",
                   margin: "0 0 26px",
                   maxWidth: "72ch",
                   textWrap: "pretty",
                 } as React.CSSProperties}
               >
-                A QA — or anyone on the team — writes what they want tested in plain language. The
+                A QA, or anyone on the team, writes what they want tested in plain language. The
                 framework interprets it, plans the scenarios, writes the code, runs it and reports
                 back.{" "}
                 <strong style={{ color: "var(--ink)", fontWeight: 600 }}>
@@ -259,13 +271,13 @@ export default function ProjectsPage() {
                 </strong>
               </p>
 
-              <div style={featureGrid("200px")}>
+              <div style={featureGrid("220px")}>
                 {FRAMEWORK_FEATURES.map((f, i) => (
                   <FeatureTile key={f.title} f={f} delay={`${(i * 0.05).toFixed(2)}s`} />
                 ))}
               </div>
 
-              <div className="sp-pipeline" style={{ marginBottom: "26px" }}>
+              <div className="sp-pipeline" style={{ marginBottom: "29px" }}>
                 {PIPELINE.map((s, i) => (
                   <Fragment key={s.label}>
                     <span style={{ color: s.color, fontWeight: s.bold ? 700 : undefined }}>
@@ -280,17 +292,17 @@ export default function ProjectsPage() {
                 style={{
                   display: "grid",
                   gridTemplateColumns: "repeat(auto-fit, minmax(min(220px, 100%), 1fr))",
-                  gap: "20px",
-                  marginBottom: "24px",
+                  gap: "22px",
+                  marginBottom: "26px",
                 }}
               >
                 {OUTCOMES.map((o) => (
                   <div key={o.label}>
-                    <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "8px" }}>
-                      <i className={o.icon} style={{ fontSize: "15px", color: o.color }} />
+                    <div style={{ display: "flex", alignItems: "center", gap: "9px", marginBottom: "9px" }}>
+                      <i className={o.icon} style={{ fontSize: "16.5px", color: o.color }} />
                       <span
                         style={{
-                          fontSize: "11.5px",
+                          fontSize: "12.5px",
                           fontWeight: 700,
                           letterSpacing: ".11em",
                           textTransform: "uppercase",
@@ -300,7 +312,7 @@ export default function ProjectsPage() {
                         {o.label}
                       </span>
                     </div>
-                    <p style={{ margin: 0, fontSize: "14.5px", color: "var(--mute)" }}>{o.body}</p>
+                    <p style={{ margin: 0, fontSize: "16px", color: "var(--mute)" }}>{o.body}</p>
                   </div>
                 ))}
               </div>
@@ -312,10 +324,10 @@ export default function ProjectsPage() {
           {/* ---------------------------------------------------- Performance */}
           <article id="performance" className="sp-project rv-scroll" style={accent("var(--amber)")}>
             <div className="sp-project-shot">
-              <ImageSlot placeholder="k6 summary or JMeter dashboard" />
+              <ImageSlot {...images["project-performance"]} fit="contain" />
             </div>
             <div className="sp-project-body">
-              <div style={{ display: "flex", flexWrap: "wrap", gap: "9px", marginBottom: "16px" }}>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: "10px", marginBottom: "17.5px" }}>
                 <span className="sp-badge">Platform</span>
                 <span className="sp-badge" style={accent("var(--green)")}>
                   In Production
@@ -324,7 +336,7 @@ export default function ProjectsPage() {
               <h2>Performance Gate in CI/CD</h2>
               <p
                 style={{
-                  fontSize: "16px",
+                  fontSize: "17.5px",
                   color: "var(--mute)",
                   margin: "0 0 26px",
                   maxWidth: "72ch",
@@ -339,7 +351,7 @@ export default function ProjectsPage() {
                 before anyone downstream feels it.
               </p>
 
-              <div style={featureGrid("180px")}>
+              <div style={featureGrid("198px")}>
                 {PERF_FEATURES.map((f, i) => (
                   <FeatureTile key={f.title} f={f} delay={`${(i * 0.05).toFixed(2)}s`} />
                 ))}
@@ -352,10 +364,15 @@ export default function ProjectsPage() {
           {/* -------------------------------------------------------- Kanchan */}
           <article id="kanchan" className="sp-project rv-scroll" style={accent("var(--green)")}>
             <div className="sp-project-shot">
-              <ImageSlot placeholder="kanchanmarblearts.com screenshot" />
+              <ProjectGallery
+                label="Kanchan Marble Arts"
+                images={[images["project-kanchan"], images["project-kanchan-live"]]}
+                autoPlayMs={4000}
+                fit="contain"
+              />
             </div>
             <div className="sp-project-body">
-              <div style={{ display: "flex", flexWrap: "wrap", gap: "9px", marginBottom: "16px" }}>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: "10px", marginBottom: "17.5px" }}>
                 <span className="sp-badge">Shipped Solo</span>
                 <span className="sp-badge" style={accent("var(--blue)")}>
                   Live
@@ -364,7 +381,7 @@ export default function ProjectsPage() {
               <h2>Kanchan Marble Arts</h2>
               <p
                 style={{
-                  fontSize: "16px",
+                  fontSize: "17.5px",
                   color: "var(--mute)",
                   margin: "0 0 26px",
                   maxWidth: "72ch",
@@ -372,7 +389,7 @@ export default function ProjectsPage() {
                 } as React.CSSProperties}
               >
                 A real business product taken from nothing to production{" "}
-                <strong style={{ color: "var(--ink)", fontWeight: 600 }}>by one person</strong> —
+                <strong style={{ color: "var(--ink)", fontWeight: 600 }}>by one person</strong>:
                 market research, requirements, information architecture, UI, build, testing,
                 deployment and the scaling afterwards.
               </p>
@@ -381,8 +398,8 @@ export default function ProjectsPage() {
                 style={{
                   display: "grid",
                   gridTemplateColumns: "repeat(auto-fit, minmax(min(140px, 45%), 1fr))",
-                  gap: "13px",
-                  marginBottom: "26px",
+                  gap: "14.5px",
+                  marginBottom: "29px",
                 }}
               >
                 {KANCHAN_STEPS.map((s, i) => (
@@ -399,7 +416,7 @@ export default function ProjectsPage() {
 
               <Tags
                 items={["Next.js", "UI/UX", "SEO", "Accessibility", "Deployment"]}
-                marginBottom="24px"
+                marginBottom="26px"
               />
 
               <a
@@ -417,16 +434,16 @@ export default function ProjectsPage() {
           {/* ------------------------------------------------------ Data tools */}
           <article id="datatools" className="sp-project rv-scroll" style={accent("var(--rose)")}>
             <div className="sp-project-shot">
-              <ImageSlot placeholder="Generator output or schema diagram" />
+              <ImageSlot {...images["project-datatools"]} fit="contain" />
             </div>
             <div className="sp-project-body">
-              <div style={{ display: "flex", flexWrap: "wrap", gap: "9px", marginBottom: "16px" }}>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: "10px", marginBottom: "17.5px" }}>
                 <span className="sp-badge">Internal Tooling</span>
               </div>
               <h2>Test Data Generation Suite</h2>
               <p
                 style={{
-                  fontSize: "16px",
+                  fontSize: "17.5px",
                   color: "var(--mute)",
                   margin: "0 0 26px",
                   maxWidth: "72ch",
@@ -439,7 +456,7 @@ export default function ProjectsPage() {
                 unblocked bulk-processing scenarios that were previously impossible to exercise.
               </p>
 
-              <div style={featureGrid("180px")}>
+              <div style={featureGrid("198px")}>
                 {DATA_FEATURES.map((f, i) => (
                   <FeatureTile key={f.title} f={f} delay={`${(i * 0.05).toFixed(2)}s`} />
                 ))}
@@ -458,15 +475,7 @@ export default function ProjectsPage() {
           </Link>
         </div>
 
-        <ScrollReward
-          title="That is the full pipeline"
-          body="Four systems, each one replacing a process nobody wanted to keep doing by hand. If you want the same done to yours, say the word."
-        >
-          <Link href="/contact" className="sp-btn sp-btn-primary">
-            Let&rsquo;s talk
-            <i className="ph ph-arrow-right" />
-          </Link>
-        </ScrollReward>
+        <PageOutro current="/projects" />
       </main>
     </PageShell>
   )

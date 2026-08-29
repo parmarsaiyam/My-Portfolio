@@ -21,6 +21,15 @@ const MAX_WIDTH = {
   lake: 900,
   about1: 900,
   about2: 900,
+
+  /* Project shots. Displayed at 16/9 inside a 1240px container on the Projects
+     page, so ~1240 CSS px at most; 1600 covers that plus retina headroom
+     without paying for the full 2938px source. */
+  "prompt-automation": 1600,
+  "performance-gate": 1600,
+  "kanchan-delivery": 1600,
+  "kanchan-live": 1600,
+  "unit-test-automation": 1600,
 }
 const DEFAULT_MAX_WIDTH = 1400 // full-bleed project shots (16/8 inside 1240px)
 
