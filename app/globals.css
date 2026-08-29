@@ -2,50 +2,1872 @@
 @tailwind components;
 @tailwind utilities;
 
-@layer base {
-  html {
-    scroll-behavior: smooth;
-  }
+/* ==========================================================================
+   Tokens — ported verbatim from Home.dc.html
+   ========================================================================== */
+/* --- Dark (default) ------------------------------------------------------ */
+:root {
+  --bg: #0a0a0b;
+  --card: #111114;
+  --card2: #17171b;
+  --chip: rgba(255, 255, 255, .055);
+  --rule: rgba(255, 255, 255, .075);
+  --ink: #fafafa;
+  --mute: #a1a1aa;
+  --faint: #85858e;
+  --blue: #38bdf8;
+  --purple: #c084fc;
+  --green: #4ade80;
+  --amber: #fbbf24;
+  --orange: #fb923c;
+  --rose: #fb7185;
+  --accent: var(--blue);
+  --color-bg: var(--bg);
+  --color-text: var(--ink);
+  --color-accent: var(--blue);
 
-  body {
-    @apply antialiased;
+  /* Foreground for solid accent fills (buttons, tiles) */
+  --on-accent: #06121c;
+  --on-accent-green: #062b12;
+
+  /* Icon-tile fills. On the dark ground the accents are deepened toward black
+     so a white glyph reads; the light theme overrides these wholesale. */
+  --tile-blue: color-mix(in srgb, var(--blue) 82%, #000);
+  --tile-purple: color-mix(in srgb, var(--purple) 82%, #000);
+  --tile-orange: color-mix(in srgb, var(--orange) 78%, #000);
+  --tile-green: color-mix(in srgb, var(--green) 78%, #000);
+  --tile-amber: color-mix(in srgb, var(--amber) 84%, #000);
+  --tile-rose: color-mix(in srgb, var(--rose) 82%, #000);
+  --tile-neutral: #f5f5f4;
+  --on-tile: #fff;
+  --on-tile-green: #062b12;
+  --on-tile-amber: #2a1c00;
+  --on-tile-neutral: #18181b;
+
+  /* Depth. The dark theme carries elevation on borders, so no shadow. */
+  --shadow-card: none;
+  --shadow-lift: none;
+
+  /* Ambient backdrop intensity */
+  --orb-opacity: 1;
+  --halo-opacity: .6;
+  --aura-opacity: .62;
+  --grain-opacity: .035;
+}
+
+/* --- Light ---------------------------------------------------------------
+   The ground is warmed and darkened a touch so white cards actually separate
+   from it, rules and chips are strengthened (at .09 alpha they disappeared),
+   elevation moves onto shadows, and every solid accent fill flips to a white
+   foreground — #06121c on #0284c7 was dark-on-dark.
+   ------------------------------------------------------------------------ */
+:root[data-theme="light"] {
+  --bg: #f4f4f2;
+  --card: #ffffff;
+  --card2: #ebebe8;
+  --chip: rgba(0, 0, 0, .055);
+  --rule: rgba(0, 0, 0, .13);
+  --ink: #0f0f11;
+  --mute: #4b4b53;
+  --faint: #6b6b73;
+  --blue: #0369a1;
+  --purple: #6b21a8;
+  --green: #15803d;
+  --amber: #92600a;
+  --orange: #c2410c;
+  --rose: #be123c;
+
+  --on-accent: #ffffff;
+  --on-accent-green: #ffffff;
+
+  --tile-blue: var(--blue);
+  --tile-purple: var(--purple);
+  --tile-orange: var(--orange);
+  --tile-green: var(--green);
+  --tile-amber: var(--amber);
+  --tile-rose: var(--rose);
+  --tile-neutral: #1c1c20;
+  --on-tile: #fff;
+  --on-tile-green: #fff;
+  --on-tile-amber: #fff;
+  --on-tile-neutral: #fff;
+
+  --shadow-card: 0 1px 2px rgba(15, 15, 17, .05), 0 10px 28px -14px rgba(15, 15, 17, .14);
+  --shadow-lift: 0 2px 4px rgba(15, 15, 17, .06), 0 18px 40px -16px rgba(15, 15, 17, .20);
+
+  --orb-opacity: .45;
+  --halo-opacity: .32;
+  --aura-opacity: .35;
+  --grain-opacity: .02;
+}
+
+/* ==========================================================================
+   Base
+   ========================================================================== */
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-inter), "Inter", system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+  transition: background .45s ease, color .45s ease;
+}
+
+a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+a:hover {
+  color: var(--blue);
+}
+
+::selection {
+  background: color-mix(in srgb, var(--blue) 32%, transparent);
+}
+
+*:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+}
+
+/* ==========================================================================
+   Keyframes
+   ========================================================================== */
+@keyframes rv   { from { opacity: 0; transform: translateY(26px) } to { opacity: 1; transform: none } }
+@keyframes rvl  { from { opacity: 0; transform: translateX(-24px) } to { opacity: 1; transform: none } }
+@keyframes rvs  { from { opacity: 0; transform: scale(.86) } to { opacity: 1; transform: none } }
+@keyframes spin { to { transform: rotate(360deg) } }
+@keyframes halo { 0%, 100% { opacity: .55; transform: scale(1) } 50% { opacity: 1; transform: scale(1.07) } }
+@keyframes orb1 { 0%, 100% { transform: translate(-4%, -3%) scale(1) }    50% { transform: translate(9%, 7%) scale(1.22) } }
+@keyframes orb2 { 0%, 100% { transform: translate(5%, 4%) scale(1.14) }   50% { transform: translate(-8%, -7%) scale(.9) } }
+@keyframes orb3 { 0%, 100% { transform: translate(2%, 5%) scale(.94) }    50% { transform: translate(-7%, -8%) scale(1.18) } }
+@keyframes blip { 0%, 100% { opacity: .3; transform: scale(.85) } 50% { opacity: 1; transform: scale(1.15) } }
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+  html { scroll-behavior: auto; }
+}
+
+/* Reveal-on-scroll. `animation-timeline: view()` is progressively enhanced —
+   where it is unsupported the animation simply plays once on load and settles
+   at its `both` end state, so content is never left hidden. */
+.rv-scroll  { animation: rv .8s cubic-bezier(.2, .7, .2, 1) both; animation-timeline: view(); animation-range: entry 0% cover 18%; }
+.rv-scroll-s{ animation: rvs .7s cubic-bezier(.2, .7, .2, 1) both; animation-timeline: view(); animation-range: entry 0% cover 14%; }
+.rv-scroll-c{ animation: rv .7s cubic-bezier(.2, .7, .2, 1) both; animation-timeline: view(); animation-range: entry 0% cover 16%; }
+
+/* ==========================================================================
+   Layout primitives
+   ========================================================================== */
+.sp-shell {
+  position: relative;
+  min-height: 100dvh;
+  background: var(--bg);
+  /* `clip`, never `hidden`: overflow-x:hidden makes overflow-y compute to
+     `auto`, turning this into a scroll container. That stops the sticky nav
+     from sticking and makes every `animation-timeline: view()` reveal resolve
+     against a scrollport that never scrolls, so they stay at opacity 0.
+     `clip` trims the same overflow without creating a scroll container. */
+  overflow-x: clip;
+}
+
+/* Every ambient layer lives inside one clipped, fixed container so none of
+   them can contribute page overflow. */
+.sp-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.sp-orbs {
+  position: absolute;
+  inset: 0;
+  opacity: var(--orb-opacity);
+  transition: opacity .45s ease;
+}
+
+.sp-orb {
+  position: absolute;
+  border-radius: 50%;
+  /* Promoted: animating a transform on a `filter: blur()` element re-rasters
+     every frame unless the layer is on the compositor. */
+  will-change: transform;
+  transform: translateZ(0);
+}
+
+.sp-orb-1 {
+  top: -20%; left: -6%; width: 60vw; height: 60vw;
+  background: radial-gradient(circle, color-mix(in srgb, var(--blue) 18%, transparent) 0%, transparent 62%);
+  filter: blur(70px);
+  animation: orb1 36s ease-in-out infinite;
+}
+
+.sp-orb-2 {
+  top: 26%; right: -14%; width: 52vw; height: 52vw;
+  background: radial-gradient(circle, color-mix(in srgb, var(--purple) 15%, transparent) 0%, transparent 64%);
+  filter: blur(80px);
+  animation: orb2 46s ease-in-out infinite;
+}
+
+.sp-orb-3 {
+  bottom: -16%; left: 26%; width: 48vw; height: 48vw;
+  background: radial-gradient(circle, color-mix(in srgb, var(--green) 11%, transparent) 0%, transparent 66%);
+  filter: blur(80px);
+  animation: orb3 54s ease-in-out infinite;
+}
+
+.sp-content { position: relative; z-index: 1; }
+
+.sp-wrap {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding-left: clamp(22px, 5vw, 72px);
+  padding-right: clamp(22px, 5vw, 72px);
+}
+
+/* Vertical rhythm. Kept here rather than inline on each page so the whole
+   site's breathing room is one edit. */
+/* The hero owns the first screen. 68px is the sticky bar's height, so the
+   content centres in exactly the space left below it. */
+.sp-hero {
+  display: flex;
+  align-items: center;
+  min-height: calc(100dvh - 68px);
+  padding-top: clamp(24px, 3vw, 48px);
+  padding-bottom: clamp(32px, 4vw, 64px);
+}
+
+.sp-hero > * { width: 100%; }
+.sp-page    { padding-top: clamp(56px, 7vw, 104px); padding-bottom: clamp(80px, 9vw, 132px); }
+.sp-section { padding-bottom: clamp(76px, 9vw, 140px); }
+.sp-section-tight { padding-bottom: clamp(64px, 8vw, 120px); }
+
+/* ==========================================================================
+   Nav
+   ========================================================================== */
+.sp-nav {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px clamp(18px, 4vw, 56px);
+  background: color-mix(in srgb, var(--bg) 78%, transparent);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border-bottom: 1px solid var(--rule);
+}
+
+.sp-brand {
+  margin-right: auto;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+
+.sp-brand span { color: var(--faint); }
+
+.sp-navlinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  align-items: center;
+}
+
+.sp-navlink {
+  padding: 8px 16px;
+  border-radius: 11px;
+  font-size: 14.5px;
+  font-weight: 500;
+  border: 1px solid transparent;
+  color: var(--mute);
+}
+
+.sp-navlink:hover {
+  background: var(--chip);
+  color: var(--ink);
+}
+
+.sp-navlink[aria-current="page"] {
+  background: var(--card2);
+  border-color: color-mix(in srgb, var(--blue) 55%, transparent);
+  color: var(--ink);
+}
+
+.sp-navsep {
+  width: 1px;
+  height: 22px;
+  background: var(--rule);
+  margin: 0 10px;
+}
+
+.sp-theme-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  font-size: 19px;
+  color: var(--amber);
+  background: none;
+  border: none;
+  cursor: pointer;
+  transition: transform .2s ease;
+}
+
+.sp-theme-btn:hover { transform: rotate(35deg); }
+
+/* ==========================================================================
+   Buttons
+   ========================================================================== */
+.sp-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 12px 22px;
+  border-radius: 999px;
+  font-size: 14px;
+  transition: opacity .2s ease, color .2s ease, border-color .2s ease;
+}
+
+.sp-btn-primary {
+  background: var(--blue);
+  color: var(--on-accent);
+  font-weight: 700;
+}
+
+.sp-btn-primary:hover { opacity: .88; color: var(--on-accent); }
+
+.sp-btn-ghost {
+  background: var(--card2);
+  border: 1px solid var(--rule);
+  font-weight: 600;
+  color: var(--mute);
+}
+
+.sp-btn-ghost:hover {
+  color: var(--ink);
+  border-color: color-mix(in srgb, var(--blue) 50%, transparent);
+}
+
+/* ==========================================================================
+   Section heading
+   ========================================================================== */
+.sp-sec-head {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin-bottom: clamp(24px, 3.5vw, 36px);
+}
+
+.sp-sec-head h2 {
+  font-size: clamp(26px, 3.8vw, 42px);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.sp-sec-rule {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(to right, var(--rule), transparent);
+}
+
+/* ==========================================================================
+   Pills / chips / tags
+   ========================================================================== */
+.sp-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 17px;
+  border-radius: 13px;
+  background:
+    linear-gradient(
+      140deg,
+      color-mix(in srgb, var(--accent-c) 26%, transparent),
+      color-mix(in srgb, var(--accent-c) 9%, transparent)
+    );
+  border: 1px solid color-mix(in srgb, var(--accent-c) 45%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #fff 16%, transparent),
+    0 6px 18px -12px color-mix(in srgb, var(--accent-c) 70%, transparent);
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--accent-c) 82%, var(--ink));
+  transition: transform .25s cubic-bezier(.2, .7, .2, 1), box-shadow .25s ease;
+}
+
+@media (hover: hover) {
+  .sp-pill:hover {
+    transform: translateY(-2px);
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, #fff 22%, transparent),
+      0 10px 24px -12px color-mix(in srgb, var(--accent-c) 85%, transparent);
   }
 }
 
-@layer components {
-  .animate-pulse {
-    animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-  }
-
-  @keyframes pulse {
-    0%,
-    100% {
-      opacity: 1;
-    }
-    50% {
-      opacity: 0.5;
-    }
-  }
+/* The status chip leads the row, so it carries a little more weight */
+.sp-pill-status {
+  padding-left: 16px;
+  background:
+    linear-gradient(
+      140deg,
+      color-mix(in srgb, var(--accent-c) 34%, transparent),
+      color-mix(in srgb, var(--accent-c) 12%, transparent)
+    );
+  border-color: color-mix(in srgb, var(--accent-c) 58%, transparent);
 }
 
-/* Custom scrollbar */
-::-webkit-scrollbar {
+.sp-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 13px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent-c) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent-c) 30%, transparent);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--accent-c);
+  margin-bottom: 16px;
+}
+
+.sp-tag {
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--chip);
+  border: 1px solid var(--rule);
+  font-size: 12px;
+  color: var(--mute);
+}
+
+.sp-tag-more { color: var(--faint); }
+
+.sp-chip {
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--card2);
+  border: 1px solid var(--rule);
+  font-size: 13.5px;
+  color: var(--mute);
+}
+
+.sp-blip {
+  position: relative;
   width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent-c);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-c) 22%, transparent);
 }
 
-::-webkit-scrollbar-track {
-  @apply bg-gray-100 dark:bg-gray-800;
+.sp-blip::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--accent-c) 45%, transparent);
+  animation: blip 2.2s ease-in-out infinite;
 }
 
-::-webkit-scrollbar-thumb {
-  @apply bg-gray-400 dark:bg-gray-600 rounded-full;
+@keyframes blip {
+  0%, 100% { opacity: .7; transform: scale(.7) }
+  50%      { opacity: 0;  transform: scale(1.5) }
 }
 
-::-webkit-scrollbar-thumb:hover {
-  @apply bg-gray-500 dark:bg-gray-500;
+/* Inline highlight marks in the hero copy */
+.sp-mark {
+  padding: 2px 9px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--accent-c) 15%, transparent);
+  color: var(--accent-c);
 }
 
-/* Smooth transitions for dark mode */
-* {
-  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+.sp-mark-plain {
+  padding: 2px 8px;
+  border-radius: 7px;
+  background: var(--chip);
+  box-shadow: inset 0 0 0 1px var(--rule);
+  color: var(--ink);
+  font-weight: 500;
+}
+
+/* ==========================================================================
+   Project cards
+   ========================================================================== */
+.sp-pcard {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+  gap: clamp(24px, 3.2vw, 40px);
+  align-items: center;
+  padding: clamp(26px, 3.2vw, 40px);
+  border-radius: 24px;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  box-shadow: var(--shadow-card);
+  transition: border-color .25s ease, box-shadow .3s ease, transform .3s ease;
+}
+
+.sp-pcard:hover {
+  border-color: color-mix(in srgb, var(--accent-c) 50%, transparent);
+  box-shadow: var(--shadow-lift);
+  color: var(--ink);
+}
+
+.sp-pcard h3 {
+  font-size: clamp(23px, 3.2vw, 36px);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.08;
+  margin: 0 0 14px;
+}
+
+.sp-pcard p {
+  margin: 0 0 20px;
+  font-size: 15.5px;
+  color: var(--mute);
+  max-width: 48ch;
+}
+
+.sp-icontile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 13px;
+  font-size: 24px;
+}
+
+.sp-shot {
+  position: relative;
+  aspect-ratio: 16 / 11;
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--card2);
+  border: 1px solid var(--rule);
+}
+
+/* ==========================================================================
+   Image slot placeholder (design slots are unfilled)
+   ========================================================================== */
+.sp-slot {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 20px;
+  text-align: center;
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--rule) 75%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--rule) 75%, transparent) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+.sp-slot i { font-size: 30px; color: var(--faint); }
+
+.sp-slot span {
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--faint);
+  max-width: 24ch;
+}
+
+/* ==========================================================================
+   Tech stack
+   ========================================================================== */
+.sp-techgrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(148px, 45%), 1fr));
+  gap: clamp(14px, 1.8vw, 20px);
+}
+
+.sp-tech {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: clamp(28px, 3.2vw, 38px) 14px;
+  border-radius: 18px;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  box-shadow: var(--shadow-card);
+  transition: border-color .25s ease, transform .25s ease, box-shadow .3s ease;
+}
+
+.sp-tech:hover {
+  box-shadow: var(--shadow-lift);
+  border-color: color-mix(in srgb, var(--accent-c) 55%, transparent);
+  transform: translateY(-4px);
+}
+
+.sp-tech i { font-size: 36px; color: var(--accent-c); }
+
+.sp-tech span {
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: .11em;
+  text-transform: uppercase;
+  color: var(--mute);
+  text-align: center;
+}
+
+/* ==========================================================================
+   Skill groups
+   ========================================================================== */
+.sp-skillgrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
+  gap: clamp(16px, 2.2vw, 24px);
+}
+
+.sp-skill {
+  padding: clamp(26px, 3.2vw, 36px);
+  border-radius: 24px;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  box-shadow: var(--shadow-card);
+  transition: border-color .25s ease, box-shadow .3s ease;
+}
+
+.sp-skill:hover {
+  border-color: color-mix(in srgb, var(--accent-c) 35%, transparent);
+  box-shadow: var(--shadow-lift);
+}
+
+.sp-skill-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.sp-skill-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent-c);
+}
+
+.sp-skill-head h3 {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+  color: var(--accent-c);
+  margin: 0;
+}
+
+/* ==========================================================================
+   Footer
+   ========================================================================== */
+.sp-footer { border-top: 1px solid var(--rule); }
+
+.sp-footer-inner {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: clamp(24px, 3.5vw, 36px) clamp(20px, 5vw, 56px);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 24px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sp-social {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--card2);
+  border: 1px solid var(--rule);
+  color: var(--mute);
+  font-size: 17px;
+  transition: color .2s ease, border-color .2s ease;
+}
+
+.sp-social:hover {
+  color: var(--accent-c);
+  border-color: color-mix(in srgb, var(--accent-c) 50%, transparent);
+}
+
+/* ==========================================================================
+   Page header (About / Experience / Projects / Education / Contact)
+   ========================================================================== */
+.sp-page-emoji {
+  font-size: 36px;
+  line-height: 1;
+  margin-bottom: 14px;
+  animation: rvs .7s cubic-bezier(.2, .7, .2, 1) both;
+}
+
+.sp-page-h1 {
+  font-size: clamp(34px, 6vw, 64px);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 1.02;
+  margin: 0 0 20px;
+  animation: rvl .8s cubic-bezier(.2, .7, .2, 1) both;
+}
+
+.sp-page-lead {
+  font-size: clamp(16px, 1.9vw, 19px);
+  color: var(--mute);
+  margin: 0;
+  text-wrap: pretty;
+  animation: rv .8s .1s cubic-bezier(.2, .7, .2, 1) both;
+}
+
+/* ==========================================================================
+   Pills / badges / meta
+   ========================================================================== */
+.sp-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent-c) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent-c) 30%, transparent);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--accent-c);
+}
+
+.sp-metapill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent-c) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent-c) 30%, transparent);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent-c);
+}
+
+.sp-metaplain {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--chip);
+  border: 1px solid var(--rule);
+  font-size: 12px;
+  color: var(--mute);
+}
+
+.sp-tagpill {
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--card2);
+  border: 1px solid var(--rule);
+  font-size: 12.5px;
+  color: var(--mute);
+  transition: color .2s ease, border-color .2s ease, transform .2s ease;
+}
+
+/* ==========================================================================
+   Generic surfaces
+   ========================================================================== */
+.sp-card {
+  padding: clamp(26px, 3.2vw, 36px);
+  border-radius: 24px;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  box-shadow: var(--shadow-card);
+  transition: border-color .25s ease, transform .25s ease, box-shadow .3s ease;
+}
+
+.sp-card-hover:hover { box-shadow: var(--shadow-lift); }
+
+.sp-card-hover:hover {
+  border-color: color-mix(in srgb, var(--accent-c) 45%, transparent);
+}
+
+.sp-statcard {
+  padding: clamp(24px, 2.9vw, 32px);
+  border-radius: 20px;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  box-shadow: var(--shadow-card);
+  transition: border-color .25s ease, transform .25s ease, box-shadow .3s ease;
+}
+
+.sp-statcard:hover {
+  box-shadow: var(--shadow-lift);
+  border-color: color-mix(in srgb, var(--accent-c) 45%, transparent);
+  transform: translateY(-4px);
+}
+
+.sp-statnum {
+  font-size: clamp(27px, 3.6vw, 38px);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1;
+  margin: 14px 0 6px;
+}
+
+.sp-statlabel { font-size: 12.5px; color: var(--faint); }
+
+.sp-iconbox {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  border-radius: 13px;
+  font-size: 22px;
+  transition: transform .3s cubic-bezier(.2, .7, .2, 1);
+}
+
+.sp-iconbox-sm { width: 44px; height: 44px; font-size: 21px; }
+
+.sp-subhead {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 14px;
+}
+
+.sp-subhead h4 {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+  color: var(--accent-c);
+  margin: 0;
+}
+
+.sp-subhead i { font-size: 16px; color: var(--accent-c); }
+
+/* Bulleted achievement rows */
+.sp-bullet {
+  display: grid;
+  grid-template-columns: 20px 1fr;
+  gap: 12px;
+  align-items: start;
+}
+
+.sp-bullet i { font-size: 18px; color: var(--accent-c); margin-top: 4px; }
+.sp-bullet span { font-size: 15px; color: var(--mute); }
+.sp-bullet strong { color: var(--ink); font-weight: 600; }
+
+/* Centred call-to-action panel */
+.sp-cta {
+  margin-top: clamp(48px, 6vw, 80px);
+  padding: clamp(34px, 4.4vw, 60px);
+  border-radius: 26px;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  box-shadow: var(--shadow-card);
+  text-align: center;
+}
+
+.sp-cta p {
+  font-size: clamp(19px, 2.6vw, 27px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  margin: 0 0 20px;
+  text-wrap: balance;
+}
+
+/* ==========================================================================
+   About — photo strip, info cards, habit tiles
+   ========================================================================== */
+/* The entry animation lives on the wrapper and the tilt on the tile, so the
+   filled animation never overrides the hover transform. */
+.sp-photo-wrap {
+  animation: rvs .9s cubic-bezier(.2, .7, .2, 1) both;
+}
+
+.sp-photo {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  border-radius: 22px;
+  overflow: hidden;
+  background: var(--card2);
+  border: 1px solid var(--rule);
+  transform: rotate(var(--rot, 0deg));
+  transition: transform .45s cubic-bezier(.2, .7, .2, 1);
+}
+
+.sp-photo:hover { transform: rotate(0deg) scale(1.03); z-index: 2; }
+
+.sp-photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.sp-habit {
+  padding: clamp(22px, 2.8vw, 30px);
+  border-radius: 18px;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  box-shadow: var(--shadow-card);
+  text-align: center;
+  transition: border-color .25s ease, transform .25s ease, box-shadow .3s ease;
+}
+
+.sp-habit:hover {
+  box-shadow: var(--shadow-lift);
+  border-color: color-mix(in srgb, var(--accent-c) 45%, transparent);
+  transform: translateY(-4px);
+}
+
+.sp-habit i { font-size: 26px; color: var(--accent-c); }
+
+.sp-habit div {
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--mute);
+  margin-top: 12px;
+}
+
+/* Inline tinted highlight used in About body copy */
+.sp-hl {
+  padding: 2px 8px;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--accent-c) 14%, transparent);
+  color: var(--accent-c);
+  font-weight: 500;
+}
+
+/* ==========================================================================
+   Experience — timeline
+   ========================================================================== */
+.sp-timeline {
+  position: relative;
+  padding-left: clamp(24px, 3.4vw, 40px);
+}
+
+.sp-timeline-line {
+  position: absolute;
+  left: 5px;
+  top: 10px;
+  bottom: 10px;
+  width: 2px;
+  background: linear-gradient(to bottom, var(--blue), var(--purple) 45%, var(--green) 78%, transparent);
+  transform-origin: top;
+  animation: growY 1.2s linear both;
+  animation-timeline: view();
+  animation-range: entry 0% cover 60%;
+}
+
+@keyframes growY { from { transform: scaleY(0) } to { transform: scaleY(1) } }
+
+.sp-job {
+  position: relative;
+  padding: clamp(26px, 3.2vw, 42px);
+  border-radius: 24px;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  box-shadow: var(--shadow-card);
+  transition: border-color .25s ease, box-shadow .3s ease;
+}
+
+.sp-job:hover {
+  border-color: color-mix(in srgb, var(--accent-c) 45%, transparent);
+  box-shadow: var(--shadow-lift);
+}
+
+.sp-job-dot {
+  position: absolute;
+  left: calc(clamp(24px, 3.4vw, 40px) * -1 - 1px);
+  top: 34px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--accent-c);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent-c) 20%, transparent);
+}
+
+.sp-job-dot-live { animation: blip 2.4s ease-in-out infinite; }
+
+.sp-job h3 {
+  font-size: clamp(21px, 2.8vw, 30px);
+  font-weight: 700;
+  letter-spacing: -0.032em;
+  margin: 0 0 8px;
+}
+
+.sp-job-org {
+  font-size: 15.5px;
+  font-weight: 600;
+  color: var(--accent-c);
+  margin-bottom: 16px;
+}
+
+/* ==========================================================================
+   Projects — full-bleed shot, feature tiles, pipeline
+   ========================================================================== */
+.sp-project {
+  border-radius: 26px;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+  scroll-margin-top: 96px;
+  transition: border-color .25s ease, box-shadow .3s ease;
+}
+
+.sp-project:hover {
+  border-color: color-mix(in srgb, var(--accent-c) 45%, transparent);
+  box-shadow: var(--shadow-lift);
+}
+
+.sp-project-shot {
+  position: relative;
+  aspect-ratio: 16 / 8;
+  background: var(--card2);
+  border-bottom: 1px solid var(--rule);
+  overflow: hidden;
+}
+
+.sp-project-shot img,
+.sp-shot img { transition: transform .6s cubic-bezier(.2, .7, .2, 1); }
+
+.sp-project:hover .sp-project-shot img,
+.sp-pcard:hover .sp-shot img { transform: scale(1.035); }
+
+.sp-project-body { padding: clamp(26px, 3.4vw, 46px); }
+
+.sp-project h2 {
+  font-size: clamp(24px, 3.4vw, 38px);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.06;
+  margin: 0 0 14px;
+}
+
+.sp-feature {
+  padding: 20px;
+  border-radius: 18px;
+  background: var(--card2);
+  border: 1px solid var(--rule);
+  transition: border-color .25s ease, transform .25s ease;
+}
+
+.sp-feature:hover {
+  border-color: color-mix(in srgb, var(--accent-c) 45%, transparent);
+  transform: translateY(-3px);
+}
+
+.sp-feature-kicker {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: .11em;
+  text-transform: uppercase;
+  color: var(--accent-c);
+  margin: 16px 0 7px;
+}
+
+.sp-feature-title { font-size: 15px; font-weight: 600; margin-bottom: 5px; }
+.sp-feature-note { font-size: 13.5px; color: var(--mute); }
+
+.sp-step {
+  padding: 18px;
+  border-radius: 18px;
+  background: var(--card2);
+  border: 1px solid var(--rule);
+  text-align: center;
+  transition: border-color .25s ease, transform .25s ease;
+}
+
+.sp-step:hover {
+  border-color: color-mix(in srgb, var(--accent-c) 45%, transparent);
+  transform: translateY(-3px);
+}
+
+.sp-step i { font-size: 24px; color: var(--accent-c); }
+.sp-step div { font-size: 13px; font-weight: 600; margin-top: 12px; }
+
+.sp-pipeline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  padding: 16px 20px;
+  border-radius: 16px;
+  background: var(--card2);
+  border: 1px solid var(--rule);
+  font-size: 13.5px;
+  color: var(--mute);
+}
+
+.sp-pipeline i { font-size: 14px; color: var(--faint); }
+
+
+/* ==========================================================================
+   Education
+   ========================================================================== */
+.sp-edu-metric {
+  font-size: clamp(30px, 4vw, 44px);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  color: var(--accent-c);
+}
+
+.sp-program {
+  padding: clamp(26px, 3.4vw, 46px);
+  border-radius: 26px;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  box-shadow: var(--shadow-card);
+  transition: border-color .25s ease, box-shadow .3s ease;
+}
+
+.sp-program:hover {
+  border-color: color-mix(in srgb, var(--accent-c) 45%, transparent);
+  box-shadow: var(--shadow-lift);
+}
+
+.sp-program h3 {
+  font-size: clamp(21px, 2.9vw, 31px);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+  margin: 0 0 8px;
+}
+
+.sp-program-org {
+  font-size: 15.5px;
+  font-weight: 600;
+  color: var(--accent-c);
+  margin-bottom: 18px;
+}
+
+/* ==========================================================================
+   Contact — form and channel cards
+   ========================================================================== */
+.sp-contact-panel {
+  padding: clamp(26px, 3.4vw, 44px);
+  border-radius: 26px;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  box-shadow: var(--shadow-card);
+}
+
+.sp-field { display: grid; gap: 9px; }
+
+.sp-field > span {
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--faint);
+  transition: color .2s ease;
+}
+
+.sp-field:focus-within > span { color: var(--blue); }
+
+.sp-input {
+  padding: 13px 15px;
+  border-radius: 14px;
+  background: var(--card2);
+  border: 1px solid var(--rule);
+  color: var(--ink);
+  font-size: 15px;
+  font-family: inherit;
+  outline: none;
+  transition: border-color .2s ease, background .2s ease;
+}
+
+.sp-input::placeholder { color: var(--faint); }
+
+.sp-input:focus {
+  border-color: color-mix(in srgb, var(--blue) 55%, transparent);
+}
+
+textarea.sp-input { resize: vertical; }
+
+.sp-send {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 14px 24px;
+  border: none;
+  border-radius: 999px;
+  background: var(--blue);
+  color: var(--on-accent);
+  font-size: 14.5px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  transition: opacity .2s ease, transform .15s ease;
+}
+
+.sp-send:hover { opacity: .88; }
+.sp-send:active { transform: scale(.98); }
+.sp-send i { transition: transform .25s ease; }
+.sp-send:hover i { transform: translateX(3px) rotate(-8deg); }
+
+.sp-channel {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: clamp(20px, 2.6vw, 28px);
+  border-radius: 20px;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  box-shadow: var(--shadow-card);
+  transition: border-color .25s ease, transform .25s ease, box-shadow .3s ease;
+}
+
+a.sp-channel:hover {
+  box-shadow: var(--shadow-lift);
+  border-color: color-mix(in srgb, var(--accent-c) 50%, transparent);
+  transform: translateX(4px);
+  color: var(--ink);
+}
+
+.sp-channel-kicker {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: .11em;
+  text-transform: uppercase;
+  color: var(--accent-c);
+  margin-bottom: 3px;
+}
+
+.sp-channel-value { display: block; font-size: 14.5px; font-weight: 500; }
+.sp-channel > i:last-child { margin-left: auto; font-size: 16px; color: var(--faint); transition: transform .25s ease; }
+a.sp-channel:hover > i:last-child { transform: translate(3px, -3px); }
+
+/* ==========================================================================
+   Motion polish — small, restrained, and reduced-motion aware
+   ========================================================================== */
+
+
+/* Directional nudge on trailing icons */
+.sp-btn i, .sp-cta a i { transition: transform .25s ease; }
+.sp-btn:hover i.ph-arrow-right,
+.sp-cta a:hover i.ph-arrow-right { transform: translateX(3px); }
+.sp-btn:hover i.ph-arrow-up-right { transform: translate(3px, -3px); }
+.sp-btn:hover i.ph-download-simple { transform: translateY(2px); }
+.sp-btn:hover i.ph-arrow-left { transform: translateX(-3px); }
+.sp-btn:hover i.ph-paper-plane-tilt { transform: translateX(3px) rotate(-8deg); }
+
+/* Icon tiles lift in sequence as their card is hovered */
+.sp-pcard:hover .sp-icontile { transform: translateY(-3px); }
+.sp-pcard .sp-icontile:nth-child(2) { transition-delay: .04s }
+.sp-pcard .sp-icontile:nth-child(3) { transition-delay: .08s }
+.sp-pcard .sp-icontile:nth-child(4) { transition-delay: .12s }
+.sp-feature:hover .sp-iconbox,
+.sp-channel:hover .sp-iconbox { transform: scale(1.07) rotate(-4deg); }
+
+/* Tags and chips */
+.sp-tagpill:hover, .sp-tag:hover {
+  color: var(--ink);
+  border-color: color-mix(in srgb, var(--blue) 45%, transparent);
+  transform: translateY(-2px);
+}
+
+.sp-chip {
+  transition: color .2s ease, border-color .2s ease, transform .2s ease;
+}
+
+.sp-chip:hover {
+  color: var(--ink);
+  border-color: color-mix(in srgb, var(--accent-c, var(--blue)) 45%, transparent);
+  transform: translateY(-2px);
+}
+
+/* Section rules draw themselves in */
+.sp-sec-rule {
+  transform-origin: left;
+  animation: growX 1s cubic-bezier(.2, .7, .2, 1) both;
+  animation-timeline: view();
+  animation-range: entry 0% cover 25%;
+}
+
+@keyframes growX { from { transform: scaleX(0) } to { transform: scaleX(1) } }
+
+/* Theme toggle press */
+.sp-theme-btn:active { transform: scale(.86); }
+
+.sp-social:hover { transform: translateY(-2px); }
+.sp-social { transition: color .2s ease, border-color .2s ease, transform .2s ease; }
+
+/* Brand mark */
+.sp-brand { transition: letter-spacing .3s ease; }
+.sp-brand:hover { letter-spacing: -0.02em; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: .01ms !important;
+  }
+  .sp-photo:hover,
+  .sp-statcard:hover,
+  .sp-habit:hover,
+  .sp-feature:hover,
+  .sp-step:hover,
+  .sp-tech:hover,
+  a.sp-channel:hover { transform: none; }
+}
+
+/* ==========================================================================
+   Orb placements used by the non-Home pages
+   ========================================================================== */
+.sp-orb-tl {
+  top: -20%; left: -6%; width: 60vw; height: 60vw;
+  filter: blur(70px);
+  animation: orb1 36s ease-in-out infinite;
+}
+
+.sp-orb-br {
+  bottom: -16%; right: -14%; width: 54vw; height: 54vw;
+  filter: blur(80px);
+  animation: orb2 46s ease-in-out infinite;
+}
+
+.sp-orb-br-low { bottom: -18%; }
+
+/* Inner pages use a slightly smaller section heading than Home */
+.sp-sec-head-sm h2 { font-size: clamp(24px, 3.4vw, 36px); }
+
+/* Solid green action (the Kanchan live-site link) */
+.sp-btn-green {
+  padding: 11px 20px;
+  background: var(--green);
+  color: var(--on-accent-green);
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.sp-btn-green:hover { opacity: .88; color: var(--on-accent-green); }
+
+/* Short pages (Contact) push the footer to the bottom of the viewport */
+.sp-shell-fill { display: flex; flex-direction: column; }
+.sp-shell-fill .sp-content { display: flex; flex-direction: column; flex: 1; }
+.sp-shell-fill main { flex: 1; }
+
+/* ==========================================================================
+   Ambient backdrop — aurora sweep and film grain
+   ========================================================================== */
+
+/* A very slow conic sweep behind the orbs. No blur filter: the gradient is
+   already soft and the radial mask feathers the edge, so this animates as a
+   pure GPU transform rather than repainting a large blur every frame. */
+.sp-aurora {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 110vmax;
+  height: 110vmax;
+  margin: -55vmax 0 0 -55vmax;
+  z-index: 0;
+  pointer-events: none;
+  border-radius: 50%;
+  opacity: var(--orb-opacity);
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    color-mix(in srgb, var(--blue) 11%, transparent) 55deg,
+    transparent 125deg,
+    color-mix(in srgb, var(--purple) 10%, transparent) 195deg,
+    transparent 265deg,
+    color-mix(in srgb, var(--green) 8%, transparent) 315deg,
+    transparent 360deg
+  );
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 10%, transparent 68%);
+  mask-image: radial-gradient(circle at 50% 50%, #000 10%, transparent 68%);
+  animation: aurora 140s linear infinite;
+  will-change: transform;
+}
+
+@keyframes aurora { to { transform: rotate(360deg) } }
+
+/* Fine grain so the large flat fields have some tooth */
+.sp-grain {
+  position: absolute;
+  inset: -120px;
+  z-index: 0;
+  pointer-events: none;
+  opacity: var(--grain-opacity);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  /* Static. This used to animate on `steps(5)`, which is by definition a
+     stutter — it was the main source of the site feeling jittery. */
+}
+
+/* ==========================================================================
+   Motion — hero, nav, cards
+   ========================================================================== */
+
+
+
+@keyframes float {
+  0%, 100% { transform: translateY(0) }
+  50%      { transform: translateY(-9px) }
+}
+
+/* A light passes across the headline every few seconds */
+/* The name is painted normally and never participates in the animation, so it
+   can never disappear. The shine is a separate overlay layer riding over it. */
+.sp-hero-title {
+  position: relative;
+  color: var(--ink);
+  isolation: isolate;
+}
+
+/* The animation sits on the name itself — a slow accent glow that breathes.
+   Nothing travels across it and the glyphs are never masked or clipped. */
+.sp-hero-title {
+  animation: nameglow 5.5s ease-in-out infinite;
+}
+
+@keyframes nameglow {
+  0%, 100% { text-shadow: 0 0 0 transparent }
+  50%      { text-shadow: 0 0 26px color-mix(in srgb, var(--blue) 42%, transparent) }
+}
+
+.sp-portrait { animation: float 9s ease-in-out infinite; }
+
+/* Colourful aura ringing the portrait. Six evenly-spaced stops that wrap back
+   to the first colour, so the rotation has no seam or bright spot — the
+   unevenness before came from an unbalanced 4-stop conic. Masked into a ring
+   so it reads as light around the photo rather than a disc behind it. */
+.sp-aura {
+  position: absolute;
+  inset: -16%;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    var(--blue),
+    var(--purple),
+    var(--rose),
+    var(--amber),
+    var(--green),
+    var(--blue)
+  );
+  filter: blur(32px);
+  opacity: var(--aura-opacity);
+  animation: spin 22s linear infinite;
+  will-change: transform;
+  transform: translateZ(0);
+}
+
+
+
+/* Accent light gathers at the top edge of a hovered card */
+.sp-project { position: relative; }
+
+.sp-pcard::before,
+.sp-project::before,
+.sp-job::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    130% 75% at 50% 0%,
+    color-mix(in srgb, var(--accent-c) 13%, transparent),
+    transparent 68%
+  );
+  opacity: 0;
+  transition: opacity .4s ease;
+}
+
+.sp-pcard:hover::before,
+.sp-project:hover::before,
+.sp-job:hover::before { opacity: 1; }
+
+/* Shine sweeping across the primary action */
+.sp-btn-primary, .sp-send {
+  position: relative;
+  overflow: hidden;
+}
+
+.sp-btn-primary::after, .sp-send::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    100deg,
+    transparent 25%,
+    rgba(255, 255, 255, .32) 50%,
+    transparent 75%
+  );
+  transform: translateX(-130%);
+  transition: transform .7s cubic-bezier(.2, .7, .2, 1);
+}
+
+.sp-btn-primary:hover::after, .sp-send:hover::after { transform: translateX(130%); }
+
+/* Section headings arrive with their rule */
+.sp-sec-head h2 {
+  animation: rvl .8s cubic-bezier(.2, .7, .2, 1) both;
+  animation-timeline: view();
+  animation-range: entry 0% cover 22%;
+}
+
+/* Footer settles in last */
+.sp-footer-inner {
+  animation: rv .8s cubic-bezier(.2, .7, .2, 1) both;
+  animation-timeline: view();
+  animation-range: entry 0% cover 30%;
+}
+
+/* Nav links grow an accent underline */
+.sp-navlink { position: relative; }
+
+.sp-navlink::after {
+  content: "";
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 4px;
+  height: 1.5px;
+  border-radius: 2px;
+  background: var(--blue);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform .3s cubic-bezier(.2, .7, .2, 1);
+}
+
+.sp-navlink:hover::after { transform: scaleX(1); }
+.sp-navlink[aria-current="page"]::after { display: none; }
+
+/* Skill-group dots breathe */
+.sp-skill-dot {
+  position: relative;
+}
+
+.sp-skill-dot::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--accent-c) 38%, transparent);
+  /* opacity + transform only — the previous box-shadow keyframes repainted */
+  animation: dotpulse 3.2s ease-in-out infinite;
+}
+
+@keyframes dotpulse {
+  0%, 100% { opacity: .55; transform: scale(.6) }
+  50%      { opacity: 0;   transform: scale(1) }
+}
+
+/* Footer socials tilt */
+.sp-social:hover { transform: translateY(-2px) rotate(-6deg); }
+
+@media (prefers-reduced-motion: reduce) {
+  .sp-aurora, .sp-grain, .sp-portrait, .sp-skill-dot { animation: none; }
+  .sp-hero-title { animation: none; }
+  .sp-btn-primary::after, .sp-send::after { display: none; }
+  .sp-social:hover { transform: none; }
+}
+
+
+/* ==========================================================================
+   Navigation — sticky bar plus a mobile drawer
+   ========================================================================== */
+.sp-navbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  /* A large backdrop blur is re-evaluated on every scroll frame; 12px reads
+     the same at this opacity and costs far less. */
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--rule);
+}
+
+.sp-nav {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px clamp(18px, 4vw, 72px);
+  background: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-bottom: none;
+  position: static;
+}
+
+.sp-navtoggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  font-size: 22px;
+  color: var(--ink);
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background .2s ease, border-color .2s ease;
+}
+
+.sp-navtoggle:hover { background: var(--chip); }
+
+.sp-drawer {
+  display: none;
+  overflow: hidden;
+  border-top: 1px solid transparent;
+}
+
+.sp-drawer-inner {
+  display: grid;
+  gap: 4px;
+  padding: 10px clamp(18px, 4vw, 72px) 18px;
+}
+
+.sp-drawer .sp-navlink {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  font-size: 16px;
+  border-radius: 12px;
+}
+
+.sp-drawer .sp-navlink::after { display: none; }
+
+@media (max-width: 900px) {
+  .sp-navlinks { display: none; }
+  .sp-navsep { display: none; }
+  .sp-navtoggle { display: inline-flex; }
+
+  .sp-drawer {
+    display: block;
+    max-height: 0;
+    opacity: 0;
+    transition: max-height .34s cubic-bezier(.2, .7, .2, 1), opacity .24s ease;
+  }
+
+  .sp-drawer[data-open="true"] {
+    max-height: 26rem;
+    opacity: 1;
+    border-top-color: var(--rule);
+  }
+}
+
+/* No extra auto margin here: .sp-brand already has margin-right:auto, and a
+   second auto margin split the free space and pushed the controls off the
+   right edge on mobile. */
+
+/* ==========================================================================
+   Scroll reward — shown once the reader reaches the end of a page
+   ========================================================================== */
+.sp-reward {
+  position: relative;
+  overflow: hidden;
+  margin-top: clamp(48px, 6vw, 88px);
+  padding: clamp(34px, 4.6vw, 64px) clamp(22px, 4vw, 56px);
+  border-radius: 26px;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  box-shadow: var(--shadow-card);
+  text-align: center;
+  opacity: 0;
+  transform: translateY(26px) scale(.97);
+  transition: opacity .7s cubic-bezier(.2, .7, .2, 1), transform .7s cubic-bezier(.2, .7, .2, 1);
+}
+
+.sp-reward[data-seen="true"] { opacity: 1; transform: none; }
+
+.sp-reward-medal {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 62px;
+  height: 62px;
+  margin-bottom: 18px;
+  border-radius: 50%;
+  font-size: 28px;
+  color: var(--on-accent);
+  background: linear-gradient(135deg, var(--blue), var(--purple));
+  transform: scale(.4) rotate(-40deg);
+  transition: transform .8s cubic-bezier(.16, 1.3, .4, 1) .12s;
+}
+
+.sp-reward[data-seen="true"] .sp-reward-medal { transform: none; }
+
+.sp-reward h3 {
+  font-size: clamp(20px, 2.7vw, 30px);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  margin: 0 0 10px;
+  text-wrap: balance;
+}
+
+.sp-reward p {
+  font-size: 15.5px;
+  color: var(--mute);
+  margin: 0 auto 24px;
+  max-width: 54ch;
+  text-wrap: pretty;
+}
+
+/* Radiating spark ring, fired once when the block is first seen */
+.sp-spark {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  margin: -3.5px 0 0 -3.5px;
+  border-radius: 50%;
+  background: var(--spark-c, var(--blue));
+  opacity: 0;
+  pointer-events: none;
+}
+
+.sp-reward[data-seen="true"] .sp-spark {
+  animation: spark 1.15s cubic-bezier(.2, .7, .2, 1) forwards;
+  animation-delay: var(--spark-d, 0s);
+}
+
+@keyframes spark {
+  0%   { opacity: 0; transform: translate(0, 0) scale(.4) }
+  22%  { opacity: 1 }
+  100% { opacity: 0; transform: translate(var(--spark-x), var(--spark-y)) scale(.25) }
+}
+
+/* ==========================================================================
+   Responsive pass
+   ========================================================================== */
+
+/* Hover effects only where a real pointer exists, so touch taps don't leave
+   elements stuck in a hovered state. */
+@media (hover: none) {
+  .sp-pcard:hover, .sp-tech:hover, .sp-statcard:hover, .sp-habit:hover,
+  .sp-feature:hover, .sp-step:hover, a.sp-channel:hover, .sp-social:hover,
+  .sp-chip:hover, .sp-tagpill:hover, .sp-tag:hover {
+    transform: none;
+  }
+  .sp-brand:hover { letter-spacing: -0.03em; }
+}
+
+@media (max-width: 900px) {
+  /* The ambient stack is the most expensive thing on the page and the least
+     visible on a phone. Grain and aurora go; the orbs stay but blur less. */
+  .sp-grain, .sp-aurora { display: none; }
+  .sp-orb-1, .sp-orb-2, .sp-orb-3, .sp-orb-tl, .sp-orb-br { filter: blur(48px); }
+}
+
+@media (max-width: 640px) {
+  body { font-size: 15px; }
+
+  .sp-timeline { padding-left: 22px; }
+  .sp-job-dot { left: -23px; top: 28px; width: 10px; height: 10px; }
+
+  .sp-pipeline { font-size: 12.5px; padding: 14px 16px; gap: 8px 10px; }
+
+  .sp-cta { text-align: left; }
+  .sp-cta > div { justify-content: flex-start; }
+
+  /* Full-width tap targets for the primary actions */
+  .sp-cta .sp-btn, .sp-send { width: 100%; justify-content: center; }
+
+  .sp-channel { gap: 13px; }
+  .sp-iconbox { width: 42px; height: 42px; font-size: 20px; }
+
+  .sp-footer-inner { justify-content: flex-start; }
+}
+
+@media (max-width: 380px) {
+  .sp-brand { font-size: 17px; }
+  .sp-navtoggle { width: 40px; height: 40px; }
+}
+
+/* Anything anchored below the sticky bar needs clearance */
+:target { scroll-margin-top: 96px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sp-reward, .sp-reward-medal { transition: none; }
+  .sp-reward { opacity: 1; transform: none; }
+  .sp-reward-medal { transform: none; }
+  .sp-spark { display: none; }
+  .sp-drawer { transition: none; }
+}
+
+
+/* ==========================================================================
+   Theme icon — swapped by CSS so there is no hydration flash
+   ========================================================================== */
+.sp-ico-light { display: none; }
+:root[data-theme="light"] .sp-ico-dark { display: none; }
+:root[data-theme="light"] .sp-ico-light { display: inline-block; }
+
+/* ==========================================================================
+   Route transition — replays on every navigation
+   ========================================================================== */
+.sp-enter {
+  animation: pageenter .5s cubic-bezier(.2, .7, .2, 1) both;
+}
+
+@keyframes pageenter {
+  from { opacity: 0; transform: translate3d(0, 16px, 0) }
+  to   { opacity: 1; transform: none }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sp-enter { animation: none; }
+}
+
+/* ==========================================================================
+   Brand marks — official SVG paths, tinted per theme
+   ========================================================================== */
+.sp-tech { --accent-c: var(--brand-dark, var(--blue)); }
+:root[data-theme="light"] .sp-tech { --accent-c: var(--brand-light, var(--blue)); }
+
+.sp-brandmark {
+  display: block;
+  width: 36px;
+  height: 36px;
+  color: var(--accent-c);
+  transition: transform .25s cubic-bezier(.2, .7, .2, 1);
+}
+
+@media (hover: hover) {
+  .sp-tech:hover .sp-brandmark { transform: scale(1.1); }
+}
+
+@media (max-width: 640px) {
+  .sp-brandmark { width: 32px; height: 32px; }
 }

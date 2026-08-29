@@ -1,0 +1,57 @@
+/**
+ * The ambient stack. Everything sits inside one fixed, clipped container so no
+ * layer can contribute page overflow, and every animation is a transform only
+ * — no animated blurs or background-position, which would repaint each frame.
+ */
+export type OrbVariant =
+  | "home"
+  | "about"
+  | "experience"
+  | "projects"
+  | "education"
+  | "contact"
+
+const glow = (color: string, pct: number, stop: number) =>
+  `radial-gradient(circle, color-mix(in srgb, var(--${color}) ${pct}%, transparent) 0%, transparent ${stop}%)`
+
+const VARIANTS: Record<OrbVariant, { className: string; background: string }[]> = {
+  home: [
+    { className: "sp-orb sp-orb-1", background: glow("blue", 18, 62) },
+    { className: "sp-orb sp-orb-2", background: glow("purple", 15, 64) },
+    { className: "sp-orb sp-orb-3", background: glow("green", 11, 66) },
+  ],
+  about: [
+    { className: "sp-orb sp-orb-tl", background: glow("blue", 16, 62) },
+    { className: "sp-orb sp-orb-br", background: glow("purple", 14, 64) },
+  ],
+  experience: [
+    { className: "sp-orb sp-orb-tl", background: glow("blue", 16, 62) },
+    { className: "sp-orb sp-orb-br", background: glow("green", 12, 64) },
+  ],
+  projects: [
+    { className: "sp-orb sp-orb-tl", background: glow("blue", 16, 62) },
+    { className: "sp-orb sp-orb-br", background: glow("orange", 12, 64) },
+  ],
+  education: [
+    { className: "sp-orb sp-orb-tl", background: glow("purple", 16, 62) },
+    { className: "sp-orb sp-orb-br", background: glow("blue", 13, 64) },
+  ],
+  contact: [
+    { className: "sp-orb sp-orb-tl", background: glow("blue", 17, 62) },
+    { className: "sp-orb sp-orb-br sp-orb-br-low", background: glow("rose", 12, 64) },
+  ],
+}
+
+export function SiteBackground({ variant = "home" }: { variant?: OrbVariant }) {
+  return (
+    <div aria-hidden="true" className="sp-bg">
+      <div className="sp-aurora" />
+      <div className="sp-orbs">
+        {VARIANTS[variant].map((orb, i) => (
+          <div key={i} className={orb.className} style={{ background: orb.background }} />
+        ))}
+      </div>
+      <div className="sp-grain" />
+    </div>
+  )
+}
