@@ -8,7 +8,6 @@ export type OrbVariant =
   | "about"
   | "experience"
   | "projects"
-  | "education"
   | "contact"
 
 /**
@@ -37,10 +36,6 @@ const VARIANTS: Record<OrbVariant, { className: string; background: string }[]> 
   projects: [
     { className: "sp-orb sp-orb-tl", background: glow("blue", 16, 62) },
     { className: "sp-orb sp-orb-br", background: glow("orange", 12, 64) },
-  ],
-  education: [
-    { className: "sp-orb sp-orb-tl", background: glow("purple", 16, 62) },
-    { className: "sp-orb sp-orb-br", background: glow("blue", 13, 64) },
   ],
   contact: [
     { className: "sp-orb sp-orb-tl", background: glow("blue", 17, 62) },

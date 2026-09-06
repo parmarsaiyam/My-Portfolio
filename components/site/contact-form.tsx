@@ -26,7 +26,7 @@ export function ContactForm() {
           className="sp-iconbox sp-iconbox-sm"
           style={TILE.blue}
         >
-          <i className="ph-fill ph-chat-teardrop-text" />
+          <i className="ph-fill ph-chat-teardrop-text" aria-hidden="true" />
         </span>
         <h2 style={{ fontSize: "19px", fontWeight: 700, letterSpacing: "-0.025em", margin: 0 }}>
           Send a message
@@ -48,6 +48,8 @@ export function ContactForm() {
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Your name"
+            autoComplete="name"
+            required
           />
         </label>
         <label className="sp-field">
@@ -58,6 +60,8 @@ export function ContactForm() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="you@company.com"
+            autoComplete="email"
+            required
           />
         </label>
         <label className="sp-field">
@@ -67,15 +71,20 @@ export function ContactForm() {
             className="sp-input"
             value={message}
             onChange={(e) => setMessage(e.target.value)}
-            placeholder="What are you building?"
+            placeholder="What are you working on?"
+            required
+            aria-describedby="sp-form-note"
           />
         </label>
         <button type="submit" className="sp-send">
           Send Message
-          <i className="ph-fill ph-paper-plane-tilt" />
+          <i className="ph-fill ph-paper-plane-tilt" aria-hidden="true" />
         </button>
-        <p style={{ margin: 0, fontSize: "12.5px", color: "var(--faint)", textAlign: "center" }}>
-          Opens your email client, addressed to {TO}.
+        <p
+          id="sp-form-note"
+          style={{ margin: 0, fontSize: "var(--step-000)", color: "var(--faint)", textAlign: "center" }}
+        >
+          Opens your email client with the message ready to send, addressed to {TO}.
         </p>
       </form>
     </div>

@@ -1,8 +1,15 @@
+/**
+ * Five items, ordered as the reader's journey: who → what he built → where he
+ * did it → who he is → how to reach him.
+ *
+ * Education used to sit here as a sixth. It was one degree and a chip list —
+ * not a page's worth of anything — so it now lives as a block on About, and
+ * `/education` redirects there.
+ */
 export const NAV_LINKS = [
   { href: "/", label: "Home" },
+  { href: "/work", label: "Work" },
   { href: "/experience", label: "Experience" },
-  { href: "/projects", label: "Projects" },
-  { href: "/education", label: "Education" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
 ] as const

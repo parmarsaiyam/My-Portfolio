@@ -4,7 +4,6 @@ import { SiteNav } from "./site-nav"
 import { SiteFooter } from "./site-footer"
 import { PageTransition } from "./page-transition"
 import { MotionFX } from "./motion-fx"
-import { Preloader } from "./preloader"
 
 export function PageShell({
   children,
@@ -20,8 +19,7 @@ export function PageShell({
   adminLink?: boolean
 }) {
   return (
-    <div className={fill ? "sp-shell sp-shell-fill" : "sp-shell"}>
-      <Preloader />
+    <div className={fill ? "sp-shell sp-shell-fill" : "sp-shell"} data-page={variant}>
       <SiteBackground variant={variant} />
       <MotionFX />
       <div className="sp-content">

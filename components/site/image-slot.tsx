@@ -12,10 +12,13 @@ export function ImageSlot({
   src,
   alt,
   fit = "cover",
+  priority = false,
 }: {
   placeholder: string
   src?: string
   alt?: string
+  /** Set on the one image above the fold. Everything else loads lazily. */
+  priority?: boolean
   /**
    * `contain` for project graphics: they are diagrams and screenshots whose
    * edges carry meaning, and a `cover` crop at a frame ratio that does not
@@ -44,6 +47,8 @@ export function ImageSlot({
         ref={imgRef}
         src={src}
         alt={alt ?? placeholder}
+        loading={priority ? "eager" : "lazy"}
+        decoding={priority ? "sync" : "async"}
         onError={() => setFailed(true)}
         style={{
           position: "absolute",
@@ -58,7 +63,7 @@ export function ImageSlot({
 
   return (
     <div className="sp-slot">
-      <i className="ph ph-image" />
+      <i className="ph ph-image" aria-hidden="true" />
       <span>{placeholder}</span>
     </div>
   )

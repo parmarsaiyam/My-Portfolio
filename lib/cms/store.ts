@@ -152,9 +152,25 @@ export async function getImage(key: string): Promise<{
   return { src: slot.src, alt: slot.alt, placeholder: slot.placeholder }
 }
 
-/** Resolves a document slot to the URL its link should point at. */
+/**
+ * Resolves a document slot to the URL its link should point at, or `undefined`
+ * when the file behind it is not actually on disk.
+ *
+ * The existence check is the point. The résumé slot carries a shipped default
+ * path, so a slot that has never been filled still resolves to a URL — and
+ * every Résumé button on the site then pointed at a 404. One stat per page
+ * render is cheaper than a hiring manager finding a dead download.
+ */
 export async function getDocumentUrl(key: string): Promise<string | undefined> {
-  return (await getImage(key)).src
+  const { src } = await getImage(key)
+  const file = diskPathFor(src)
+  if (!file) return undefined
+  try {
+    await fs.access(file)
+    return src
+  } catch {
+    return undefined
+  }
 }
 
 /** Batch form of `getImage` — one file read for a page with several slots. */

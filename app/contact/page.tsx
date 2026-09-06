@@ -3,13 +3,25 @@ import type { Metadata } from "next"
 import { PageShell } from "@/components/site/page-shell"
 import { PageHeader } from "@/components/site/page-header"
 import { ContactForm } from "@/components/site/contact-form"
+import { PageNext } from "@/components/site/page-next"
+import { JsonLd } from "@/components/site/json-ld"
+import { pageSchema } from "@/lib/seo"
 import { TILE, type TileName } from "@/components/site/site-config"
 import { getDocumentUrl } from "@/lib/cms/store"
+import { OG_IMAGE } from "@/lib/site"
 
 export const metadata: Metadata = {
-  title: "Contact | Saiyam Parmar",
+  title: "Contact Saiyam Parmar | Product Engineer",
   description:
-    "Get in touch about roles, freelance builds, or a system that needs someone to own it end to end.",
+    "Get in touch about full-time roles, freelance builds, or a problem that needs someone to own it end to end. Email is fastest, and I reply within a day.",
+  alternates: { canonical: "/contact" },
+  openGraph: {
+    type: "website",
+    url: "/contact",
+    title: "Contact Saiyam Parmar | Product Engineer",
+    description: "Roles, freelance builds, or a problem that needs someone to own it.",
+    images: [OG_IMAGE],
+  },
 }
 
 const accent = (color: string) => ({ "--accent-c": color }) as React.CSSProperties
@@ -38,15 +50,6 @@ const CHANNELS: Channel[] = [
     value: "parmarsaiyam.in@gmail.com",
     trailing: "ph ph-arrow-up-right",
     breakAll: true,
-  },
-  {
-    href: "tel:+919967245250",
-    color: "var(--green)",
-    icon: "ph-fill ph-phone",
-    tile: "green",
-    kicker: "Phone",
-    value: "+91 99672 45250",
-    trailing: "ph ph-arrow-up-right",
   },
   {
     href: "https://linkedin.com/in/parmarsaiyam",
@@ -94,7 +97,7 @@ function ChannelCard({ c, delay }: { c: Channel; delay: string }) {
   const inner = (
     <>
       <span className="sp-iconbox" style={TILE[c.tile]}>
-        <i className={c.icon} />
+        <i className={c.icon} aria-hidden="true" />
       </span>
       <span style={{ minWidth: 0 }}>
         <span className="sp-channel-kicker">{c.kicker}</span>
@@ -102,7 +105,7 @@ function ChannelCard({ c, delay }: { c: Channel; delay: string }) {
           {c.value}
         </span>
       </span>
-      {c.trailing && <i className={c.trailing} />}
+      {c.trailing && <i className={c.trailing} aria-hidden="true" />}
     </>
   )
 
@@ -136,26 +139,42 @@ export default async function ContactPage() {
   const resumeUrl = await getDocumentUrl("resume")
 
   // The résumé link points at whatever PDF /admin last uploaded; if there is
-  // none, the row is dropped rather than offering a dead download.
+  // none, that row is dropped rather than offering a dead download. Only that
+  // row — the location card is deliberately hrefless and must survive.
   const channels = CHANNELS.map((c) =>
     c.slot === "resume" ? { ...c, href: resumeUrl ?? "" } : c,
-  ).filter((c) => c.href)
+  ).filter((c) => !c.slot || c.href)
 
   return (
     <PageShell variant="contact" fill adminLink>
       <main
+        id="main"
         className="sp-wrap sp-page"
         style={{ width: "100%", boxSizing: "border-box" }}
       >
+        <JsonLd
+          data={pageSchema({
+            kind: "ContactPage",
+            path: "/contact",
+            name: "Contact Saiyam Parmar",
+            description:
+              "Get in touch about roles, freelance builds, or a problem that needs someone to own it.",
+            breadcrumb: [
+              { name: "Home", path: "/" },
+              { name: "Contact", path: "/contact" },
+            ],
+          })}
+        />
+
         <PageHeader
           emoji="✉️"
           title="Contact Me"
           leadMaxWidth="66ch"
           lead={
             <>
-              Reach out over email or fill in the form below. I&rsquo;ll get back to you{" "}
+              Email is fastest, and I reply{" "}
               <span style={{ color: "var(--green)", fontWeight: 600 }}>within a day</span>. Roles,
-              freelance builds, or a system that needs someone to own it end to end.
+              freelance builds, or a problem that needs someone to own it.
             </>
           }
         />
@@ -184,11 +203,32 @@ export default async function ContactPage() {
           <ContactForm />
 
           <div style={{ display: "grid", gap: "clamp(13px, 1.98vw, 17.5px)" }}>
+            <h2
+              style={{
+                fontSize: "var(--step-000)",
+                fontWeight: 700,
+                letterSpacing: ".14em",
+                textTransform: "uppercase",
+                color: "var(--faint)",
+                margin: "0 0 var(--sp-1)",
+              }}
+            >
+              Direct lines
+            </h2>
             {channels.map((c, i) => (
               <ChannelCard key={c.kicker} c={c} delay={`${(0.14 + i * 0.06).toFixed(2)}s`} />
             ))}
           </div>
         </div>
+
+        <PageNext
+          current="/contact"
+          note="Or keep reading first."
+          links={[
+            { href: "/work", label: "Work" },
+            { href: "/about", label: "About me" },
+          ]}
+        />
       </main>
     </PageShell>
   )

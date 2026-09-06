@@ -91,8 +91,8 @@ export function SiteNav() {
           aria-label="Switch theme"
           className="sp-theme-btn"
         >
-          <i className="ph-fill ph-sun sp-ico-dark" />
-          <i className="ph-fill ph-moon sp-ico-light" />
+          <i className="ph-fill ph-sun sp-ico-dark" aria-hidden="true" />
+          <i className="ph-fill ph-moon sp-ico-light" aria-hidden="true" />
         </button>
 
         <button
@@ -103,7 +103,7 @@ export function SiteNav() {
           aria-controls="sp-drawer"
           onClick={() => setOpen((v) => !v)}
         >
-          <i className={open ? "ph ph-x" : "ph ph-list"} />
+          <i className={open ? "ph ph-x" : "ph ph-list"} aria-hidden="true" />
         </button>
       </nav>
 

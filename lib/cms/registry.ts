@@ -49,9 +49,8 @@ export const IMAGE_SLOTS: SlotDefinition[] = [
     page: "Projects",
     hint: "Allure report, or a generated feature file next to a passing run.",
     placeholder: "Allure report or generated feature file",
-    defaultSrc: "/images/prompt-automation.webp",
     defaultAlt:
-      "One plain-English prompt fanning out into a generated Cucumber feature file, a Playwright spec and a passing run.",
+      "Prompt-Driven Automation: the request “Verify the checkout flow for mobile users” fanning out into a generated Cucumber feature file and Playwright code, ending in a successful execution.",
     aspect: "16 / 9",
   },
   {
@@ -60,9 +59,8 @@ export const IMAGE_SLOTS: SlotDefinition[] = [
     page: "Projects",
     hint: "k6 summary output or a JMeter dashboard.",
     placeholder: "k6 summary or JMeter dashboard",
-    defaultSrc: "/images/performance-gate.webp",
     defaultAlt:
-      "Load, stress and soak stages stacked as gates, with latency budgets failing the build when p95 and p99 are exceeded.",
+      "Performance Gate: load, stress and soak stages stacked as gates against p95 and p99 SLAs, with a build marked failed because latency thresholds were exceeded.",
     aspect: "16 / 9",
   },
   {
@@ -71,9 +69,8 @@ export const IMAGE_SLOTS: SlotDefinition[] = [
     page: "Projects",
     hint: "The research → design → build → deploy story in one graphic.",
     placeholder: "Delivery stack: research to production",
-    defaultSrc: "/images/kanchan-delivery.webp",
     defaultAlt:
-      "The delivery stack behind Kanchan Marble Arts: market research, UI/UX, build, and the live production site.",
+      "Kanchan Marble Arts delivery stack: research and user flows at the base, then UI/UX, then the code, with the live site on top.",
     aspect: "16 / 9",
   },
   {
@@ -82,9 +79,8 @@ export const IMAGE_SLOTS: SlotDefinition[] = [
     page: "Projects",
     hint: "Screenshot of kanchanmarblearts.com as it looks today.",
     placeholder: "kanchanmarblearts.com home page",
-    defaultSrc: "/images/kanchan-live.webp",
     defaultAlt:
-      "The live kanchanmarblearts.com home page: hero, product carousel and trust metrics.",
+      "The live kanchanmarblearts.com home page: “Carving legacy in marble”, a carousel of marble mandir work, and an English, Hindi and Gujarati language switch.",
     aspect: "16 / 9",
   },
   {
@@ -93,46 +89,48 @@ export const IMAGE_SLOTS: SlotDefinition[] = [
     page: "Projects",
     hint: "Generator output, or the schema the data is built against.",
     placeholder: "Generator output or schema diagram",
-    defaultSrc: "/images/unit-test-automation.webp",
-    defaultAlt: "Jira stories resolved into atomic test cases and then into executing unit tests.",
+    defaultAlt:
+      "Unit test automation: Jira stories resolved into atomic test cases and then into passing unit tests.",
     aspect: "16 / 9",
   },
   {
     key: "about-photo-1",
     label: "About photo 1",
     page: "About",
-    hint: "Anything off-duty, so the wall reads as a person and not a CV.",
+    hint: "Anything off-duty, so the wall reads as a person and not a CV. Write real alt text for it.",
     placeholder: "Add a photo",
-    defaultSrc: "/images/bike.webp",
-    defaultAlt: "",
+    defaultAlt:
+      "Saiyam on a black Honda motorcycle on a Mumbai street, helmet tucked under one arm.",
     aspect: "4 / 5",
   },
   {
     key: "about-photo-2",
     label: "About photo 2",
     page: "About",
-    hint: "Anything off-duty, so the wall reads as a person and not a CV.",
+    hint: "Anything off-duty, so the wall reads as a person and not a CV. Write real alt text for it.",
     placeholder: "Add a photo",
-    defaultSrc: "/images/lake.webp",
-    defaultAlt: "",
+    defaultAlt:
+      "Saiyam beside a carved stone pavilion at the edge of a lake.",
     aspect: "4 / 5",
   },
   {
     key: "about-photo-3",
     label: "About photo 3",
     page: "About",
-    hint: "Anything off-duty, so the wall reads as a person and not a CV.",
+    hint: "Anything off-duty, so the wall reads as a person and not a CV. Write real alt text for it.",
     placeholder: "Add a photo",
-    defaultAlt: "",
+    defaultAlt:
+      "Saiyam on a hilltop, looking out over a valley with observatory domes along the ridge behind him.",
     aspect: "4 / 5",
   },
   {
     key: "about-photo-4",
     label: "About photo 4",
     page: "About",
-    hint: "Anything off-duty, so the wall reads as a person and not a CV.",
+    hint: "Anything off-duty, so the wall reads as a person and not a CV. Write real alt text for it.",
     placeholder: "Add a photo",
-    defaultAlt: "",
+    defaultAlt:
+      "Saiyam in a green kurta at a crowded outdoor evening event, the stage lit behind him.",
     aspect: "4 / 5",
   },
   {

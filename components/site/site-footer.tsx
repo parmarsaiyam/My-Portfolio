@@ -32,7 +32,7 @@ export function SiteFooter({ showAdmin = false }: { showAdmin?: boolean }) {
                 className="sp-social"
                 style={{ ["--accent-c" as string]: accent }}
               >
-                <i className={icon} />
+                <i className={icon} aria-hidden="true" />
               </a>
             ))}
           </div>

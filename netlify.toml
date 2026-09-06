@@ -1,0 +1,45 @@
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "20"
+  # Canonical origin. Everything that cannot be a relative URL reads this:
+  # canonical tags, Open Graph, the sitemap and the JSON-LD.
+  NEXT_PUBLIC_SITE_URL = "https://saiyamparmar.com"
+
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
+
+# One canonical host. The Netlify subdomain and the www host both 301 to the
+# apex so a page is never indexed at three addresses. `force = true` is what
+# makes these win over the deploy's own routing.
+[[redirects]]
+  from = "https://saiyam-parmar-portoflio.netlify.app/*"
+  to = "https://saiyamparmar.com/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.saiyamparmar.com/*"
+  to = "https://saiyamparmar.com/:splat"
+  status = 301
+  force = true
+
+# Fingerprinted assets never change under a given URL.
+[[headers]]
+  for = "/_next/static/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/fonts/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Frame-Options = "SAMEORIGIN"

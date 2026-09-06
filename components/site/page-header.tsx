@@ -1,12 +1,19 @@
 import type React from "react"
 
-/** The emoji + title + lead block every inner artboard opens with. */
+/**
+ * The block every inner page opens with: the page's mark, the title, and an
+ * optional lead.
+ *
+ * The emoji is decorative and hidden from assistive tech — a screen reader
+ * announcing "hammer and wrench" before the word "Work" is noise, and the
+ * heading underneath already says what the page is.
+ */
 export function PageHeader({
   emoji,
   title,
   lead,
-  leadMaxWidth = "76ch",
-  titleMarginBottom = "22px",
+  leadMaxWidth = "68ch",
+  titleMarginBottom,
 }: {
   emoji: string
   title: string
@@ -16,8 +23,13 @@ export function PageHeader({
 }) {
   return (
     <>
-      <div className="sp-page-emoji">{emoji}</div>
-      <h1 className="sp-page-h1" style={{ marginBottom: titleMarginBottom }}>
+      <div className="sp-page-emoji" aria-hidden="true">
+        {emoji}
+      </div>
+      <h1
+        className="sp-page-h1"
+        style={titleMarginBottom ? { marginBottom: titleMarginBottom } : undefined}
+      >
         {title}
       </h1>
       {lead && (

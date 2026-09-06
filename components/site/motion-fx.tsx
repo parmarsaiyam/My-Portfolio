@@ -72,9 +72,9 @@ export function MotionFX() {
 
         if (distance < radius) {
           const falloff = 1 - distance / radius
-          const cap = r.width * 0.16
-          const tx = Math.max(-cap, Math.min(cap, dx * 0.32 * falloff))
-          const ty = Math.max(-cap, Math.min(cap, dy * 0.32 * falloff))
+          const cap = r.width * 0.11
+          const tx = Math.max(-cap, Math.min(cap, dx * 0.24 * falloff))
+          const ty = Math.max(-cap, Math.min(cap, dy * 0.24 * falloff))
           el.style.setProperty("--tx", `${tx.toFixed(2)}px`)
           el.style.setProperty("--ty", `${ty.toFixed(2)}px`)
           el.dataset.pulling = "true"

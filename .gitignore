@@ -19,7 +19,7 @@ yarn-error.log*
 # env files
 .env*
 
-# Design
+# Design tool export (the hand-written system doc, DESIGN.md, is tracked)
 Design.md
 
 # vercel
@@ -28,4 +28,3 @@ Design.md
 # typescript
 *.tsbuildinfo
 next-env.d.ts
-DESIGN.md
