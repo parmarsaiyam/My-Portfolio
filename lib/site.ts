@@ -2,15 +2,19 @@
  * Absolute origin for anything that cannot be a relative URL: canonical tags,
  * Open Graph images, the sitemap and the JSON-LD.
  *
- * saiyamparmar.com is the canonical home. NEXT_PUBLIC_SITE_URL overrides it so
- * a preview deploy is self-consistent and `next dev` does not emit production
- * URLs; the Netlify subdomain 301s to the apex in netlify.toml, so nothing
- * indexes twice.
+ * saiyamparmar.com is the intended permanent home, but it has not been
+ * purchased yet — pointing canonicals and the sitemap at a domain that
+ * resolves to nothing would be worse for SEO than using the working one, so
+ * the fallback below is the live Netlify URL until the real domain is live.
+ *
+ * TO SWITCH OVER ONCE THE DOMAIN IS BOUGHT: change `FALLBACK_SITE_URL` to
+ * "https://saiyamparmar.com" (or just set NEXT_PUBLIC_SITE_URL in the Netlify
+ * dashboard / netlify.toml, which overrides this without a code change), then
+ * re-enable the redirect from the Netlify subdomain in netlify.toml.
  */
-export const SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL ||
-  "https://saiyamparmar.com"
-).replace(/\/$/, "")
+const FALLBACK_SITE_URL = "https://saiyam-parmar-portoflio.netlify.app"
+
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || FALLBACK_SITE_URL).replace(/\/$/, "")
 
 export const SITE_NAME = "Saiyam Parmar"
 export const SITE_TAGLINE = "Product Engineer"

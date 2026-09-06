@@ -5,26 +5,34 @@
 [build.environment]
   NODE_VERSION = "20"
   # Canonical origin. Everything that cannot be a relative URL reads this:
-  # canonical tags, Open Graph, the sitemap and the JSON-LD.
-  NEXT_PUBLIC_SITE_URL = "https://saiyamparmar.com"
+  # canonical tags, Open Graph, the sitemap and the JSON-LD. saiyamparmar.com
+  # has not been purchased yet, so this intentionally points at the working
+  # Netlify URL for now — lib/site.ts falls back to the same URL if this is
+  # ever unset, so the two cannot drift apart.
+  #
+  # ONCE THE DOMAIN IS LIVE: change this to "https://saiyamparmar.com" and
+  # uncomment the redirect block below it.
+  NEXT_PUBLIC_SITE_URL = "https://saiyam-parmar-portoflio.netlify.app"
 
 [[plugins]]
   package = "@netlify/plugin-nextjs"
 
-# One canonical host. The Netlify subdomain and the www host both 301 to the
-# apex so a page is never indexed at three addresses. `force = true` is what
-# makes these win over the deploy's own routing.
-[[redirects]]
-  from = "https://saiyam-parmar-portoflio.netlify.app/*"
-  to = "https://saiyamparmar.com/:splat"
-  status = 301
-  force = true
-
-[[redirects]]
-  from = "https://www.saiyamparmar.com/*"
-  to = "https://saiyamparmar.com/:splat"
-  status = 301
-  force = true
+# One canonical host, once saiyamparmar.com is bought and pointed at this
+# site. Left commented out for now: with the domain unregistered, a forced
+# redirect to it would 301 every visitor on the live Netlify URL into a
+# domain that resolves to nothing.
+#
+# [[redirects]]
+#   from = "https://saiyam-parmar-portoflio.netlify.app/*"
+#   to = "https://saiyamparmar.com/:splat"
+#   status = 301
+#   force = true
+#
+# [[redirects]]
+#   from = "https://www.saiyamparmar.com/*"
+#   to = "https://saiyamparmar.com/:splat"
+#   status = 301
+#   force = true
 
 # Fingerprinted assets never change under a given URL.
 [[headers]]

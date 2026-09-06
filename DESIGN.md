@@ -204,9 +204,11 @@ npm run optimize:uploads    # after adding images through /admin
 npm run generate:icons      # regenerate brand marks from simple-icons
 ```
 
-The canonical origin is `https://saiyamparmar.com`, set in `lib/site.ts` and
-overridable with `NEXT_PUBLIC_SITE_URL`. Canonical tags, Open Graph URLs, the
-sitemap and the JSON-LD all derive from it. Structured data lives in
-`lib/seo.ts`: one Person and WebSite node in the root layout, plus per-route
-WebPage / CollectionPage / ProfilePage / ContactPage / CreativeWork nodes that
-reference them by `@id`.
+`saiyamparmar.com` is the intended canonical domain but is not purchased yet,
+so `SITE_URL` in `lib/site.ts` currently falls back to the live Netlify URL
+(mirrored in `netlify.toml`'s `NEXT_PUBLIC_SITE_URL`). Canonical tags, Open
+Graph URLs, the sitemap and the JSON-LD all derive from it, so moving to the
+real domain later is a two-line change, both called out in comments at their
+source. Structured data lives in `lib/seo.ts`: one Person and WebSite node in
+the root layout, plus per-route WebPage / CollectionPage / ProfilePage /
+ContactPage / CreativeWork nodes that reference them by `@id`.

@@ -21,10 +21,11 @@ npm run dev          # http://localhost:3000
 
 ## Before deploying
 
-1. `NEXT_PUBLIC_SITE_URL` defaults to `https://saiyamparmar.com`, which is what
-   canonical tags, Open Graph, the sitemap and the JSON-LD use. Override it only
-   for a preview deploy. `netlify.toml` 301s the Netlify subdomain and `www` to
-   the apex, so nothing is indexed at three addresses.
+1. `saiyamparmar.com` is the intended domain, but it is not purchased yet, so
+   `NEXT_PUBLIC_SITE_URL` currently defaults to the live Netlify URL (set in
+   both `lib/site.ts` and `netlify.toml`). Canonical tags, Open Graph, the
+   sitemap and the JSON-LD all read from it. Once the domain is bought, update
+   both of those and uncomment the redirect block in `netlify.toml`.
 2. Set `ADMIN_PASSWORD` and `ADMIN_SESSION_SECRET` for the CMS at `/admin`.
 3. Upload a résumé PDF at `/admin`. Until one exists, every Résumé button is
    hidden rather than pointing at a 404.
