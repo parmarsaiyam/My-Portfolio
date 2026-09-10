@@ -39,11 +39,14 @@ breaking the parts that were hard to get right.
 | Case-study content | `lib/projects.ts` |
 | Absolute origin, sitemap routes | `lib/site.ts` |
 | Ambient background, per-page orbs | `components/site/site-background.tsx` |
+| Substrate canvas field, per-page scene | `components/site/substrate-field.tsx` |
+| Lazy gate in front of the field | `components/site/substrate-mount.tsx` |
+| Hero phrase marks | `components/site/phrase-band.tsx` |
 | Brand marks (generated) | `components/site/brand-icons.ts` |
 
-**Routes:** `/`, `/projects`, `/projects/[slug]` (four case studies),
-`/experience`, `/about`, `/contact`, plus the CMS at `/admin`. `/education`
-301s to `/about#education`.
+**Routes:** `/`, `/work`, `/work/[slug]` (four case studies), `/experience`,
+`/about`, `/contact`, plus the CMS at `/admin`. `/projects` 308s to `/work`
+and `/education` 301s to `/about#education`.
 
 **Stack:** Next.js 14.2 App Router, React 18, TypeScript. Tailwind is present
 for its preflight reset only — the visual language is hand-written CSS under
@@ -66,6 +69,15 @@ icon.**
 
 Dark is the default. Light is `:root[data-theme="light"]`, set by a blocking
 script in `app/layout.tsx` before first paint so the dark ground never flashes.
+
+**The two themes carry their ambient layer differently, and do not share one.**
+Dark is a flat near-black field (`--bg` #07080a) with the Substrate canvas over
+it and nothing else: the aurora sweep and the orbs are `display: none` there,
+because together they tinted the ground teal-and-violet and the design this
+came from specifies a flat ground. Light is the inverse — the canvas is not
+mounted at all (its thin luminous strokes are invisible on white), so the orbs
+and aurora stay and are the whole ambient layer. Neither theme runs both.
+
 The toggle reads the attribute at click time rather than mirroring it into
 React state — mirroring caused a hydration flash where the icon swapped.
 
@@ -137,9 +149,24 @@ Four bands, each with a layout rather than a scaled-down desktop:
 - **≥1600** — the type ramp has topped out, so the extra room goes to the
   container, not to bigger text.
 
-Below 900px the grain and aurora are removed and orb blur drops from 70–80px to
-48px: it is the most expensive thing on the page and the least visible on a
-phone.
+Below 900px the grain is removed and orb blur drops from 70–80px to 48px: it is
+the most expensive thing on the page and the least visible on a phone. (The
+aurora and orbs are light-theme-only now, so this band only affects light.) The
+Substrate field stays on dark at 72% of its usual opacity, with its own costs
+already cut in the component.
+
+The hero phrase marks (`.sp-band`) are the one thing that disappears on width
+rather than reflowing: they live in the margins beside the centred hero, so
+below 1600px the mid-height pair goes and below 1280px all six do. There is no
+smaller form of a margin mark — shrinking them would put 10px type against the
+copy — and their cycle shortens to match so the highlight never lands on a
+label nobody can see.
+
+None of these bands move a single element: the field is a fixed, clipped
+background layer with `pointer-events: none`, so it changes nothing about
+where anything sits at any width. Its *own* composition is what adapts — on
+Home the orbital system moves from the empty right half of a desktop to a halo
+behind the portrait on a phone, because a phone has no empty half.
 
 ---
 
@@ -152,6 +179,7 @@ phone.
 | `.sp-enter` | Route transition, keyed on pathname |
 | `.sp-spot` | Pointer-tracked spotlight, one delegated listener for the page |
 | `.sp-magnetic` | Cursor pull on the portrait, capped at 11% of its width |
+| `.sp-band` | Hero phrase marks — highlight steps one every 2.6s; hover lights one early |
 
 **Standing rules.** Reveals use `both` fill so a browser without
 `animation-timeline` support plays them once on load and settles visible —
@@ -160,6 +188,80 @@ when scripting is off. Never put `overflow: hidden` on `.sp-shell`: it makes
 `overflow-y` compute to `auto`, which stops the sticky nav sticking and makes
 every `view()` reveal resolve against a scrollport that never scrolls. Use
 `clip`.
+
+### The Substrate field
+
+A `<canvas>` between the orbs and the grain, one scene per route, drawn by
+`components/site/substrate-field.tsx`. It is decoration with no layout
+authority whatsoever — fixed, `pointer-events: none`, and every page composes
+identically without it.
+
+| Route | Figure | Hue |
+| --- | --- | --- |
+| Home | Constellation — drifting stars, proximity links | `--glow-blue` |
+| Work | Build lattice — nodes, edges, travelling pulses | `--glow-orange` |
+| Experience | Timeline rails — three rails, comet carriages | `--glow-green` |
+| About | Orbital system — rings, orbs, a lit core | `--glow-purple` |
+| Contact | Beacon — expanding rings on a vertical axis | `--glow-rose` |
+
+Colour and figure are two separate maps (`ACCENT` and `SHAPE`) and only the
+first belongs to the route. A page's hue is part of the site's controlled
+variation (§5); the figure is just a shape and moves between pages freely —
+Home and About have already swapped theirs. Anything a figure draws therefore
+mixes from its route's accent rather than a fixed colour, which is why the
+orbital's lit body reads purple on About and would read blue anywhere blue is
+the page accent.
+
+Each scene takes the *second* hue of its orb pair, since every variant already
+carries blue in `sp-orb-tl`; the canvas supplies the other voice. Intensity is
+`--substrate-opacity` (.92 dark / .5 light) — deliberately **not**
+`--orb-opacity`, because the canvas alphas are already authored against a dark
+ground and running them through the orbs' dial as well reduced them twice and
+left the field invisible.
+
+**Standing rules.** The canvas clears, it never fills — a ground would paint
+over the theme and the orbs both. Only the active scene's state is built; a
+route change remounts the component. Anchors sit in each page's negative space
+(the Contact beacon is high and right because at viewport centre it was
+entirely behind the channel cards).
+
+**The loop never reads layout.** The orbital is the one figure that needs to
+know where the content is — its lit body has to clear the copy, and a fixed
+fraction of the viewport put it behind the paragraph at some widths and out in
+the gutter at others. So it reads `.sp-hero-copy`'s right edge *once per
+build*, on mount and on resize, and the loop uses the cached number. It is a
+horizontal measurement, so scrolling can never invalidate it. The rings are
+still free to cross the copy — they are hairlines and the text reads straight
+through them; it is the lit body that must stay clear, with 48px of air.
+
+On a page with no hero the same figure has nothing to sit beside, so it anchors
+low and right instead (`0.8w`, `0.72h`), which is where a page that opens with
+a heading over full-width content keeps its empty band. Centred, it sat behind
+About's photo strip and was invisible.
+
+**Cost control**, in the component rather than in CSS, because the cheapest
+frame is the one never drawn: DPR clamped to 1.5 on phones and 2 elsewhere;
+30fps on phones and uncapped on desktop; element counts roughly halved below
+760px; the loop stopped on `visibilitychange`; the pointer field gated behind
+`(pointer: fine)` so a phone never runs it; and lattice edges stroked as one
+path rather than several hundred.
+
+**Dark only.** `substrate-mount.tsx` reads `data-theme` and mounts nothing in
+light mode, so the chunk is never even fetched there; toggling the theme mounts
+or unmounts it and the field's cleanup cancels the loop. That is why the render
+carries no theme multiplier — it only ever draws on the dark ground. The one
+tint on that ground, a cool radial rising from the bottom-left corner, is drawn
+by the field rather than by CSS so it fades in and out with the rest of it.
+
+**It is never in the critical path.** `substrate-mount.tsx` loads it as a
+separate `ssr: false` chunk on `requestIdleCallback` (1.2s timeout on Safari,
+which has none). So the page ships and paints with the server-rendered orbs
+alone and the field fades in over them — the landing is never blank waiting on
+it, and a visitor who leaves before idle never downloads it. That gate also
+declines outright on Data Saver, ≤2 cores, or ≤2GB of reported memory, where
+the orbs remain the whole ambient layer. Under `prefers-reduced-motion` the
+field still loads and composes, but paints exactly one frame and never starts
+the loop.
 
 **The flagship interaction** is `components/site/framework-demo.tsx` — a
 stepped demo of the prompt-driven framework. State and CSS only, no timeline

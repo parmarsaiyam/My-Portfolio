@@ -13,11 +13,12 @@ npm run dev          # http://localhost:3000
 
 | Path | |
 | --- | --- |
-| `app/` | Five public routes plus four generated case studies at `/projects/[slug]` |
+| `app/` | Five public routes plus four generated case studies at `/work/[slug]` |
 | `components/site/` | Everything the public pages render |
 | `lib/projects.ts` | Case-study content — index, page and prev/next all read from it |
 | `lib/cms/` | The image/document store behind `/admin` |
 | `app/globals.css` | The whole design system. See [DESIGN.md](DESIGN.md) |
+| `components/site/substrate-*.tsx` | The ambient canvas field — one scene per route, lazy-loaded so it is never in the critical path |
 
 ## Before deploying
 

@@ -1,7 +1,14 @@
+import { SubstrateMount } from "./substrate-mount"
+
 /**
  * The ambient stack. Everything sits inside one fixed, clipped container so no
  * layer can contribute page overflow, and every animation is a transform only
  * — no animated blurs or background-position, which would repaint each frame.
+ *
+ * Four layers, back to front: the aurora sweep, the orbs, the Substrate canvas
+ * field, and the grain. The orbs are the base state — server-rendered and
+ * always present — and Substrate is a lazy enhancement layered over them, so
+ * the ambient layer is complete from the first paint and only gets denser.
  */
 export type OrbVariant =
   | "home"
@@ -52,6 +59,7 @@ export function SiteBackground({ variant = "home" }: { variant?: OrbVariant }) {
           <div key={i} className={orb.className} style={{ background: orb.background }} />
         ))}
       </div>
+      <SubstrateMount scene={variant} />
       <div className="sp-grain" />
     </div>
   )

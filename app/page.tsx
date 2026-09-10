@@ -5,6 +5,7 @@ import { ImageSlot } from "@/components/site/image-slot"
 import { Reveal } from "@/components/site/reveal"
 import { SplitWords } from "@/components/site/split-words"
 import { PageNext } from "@/components/site/page-next"
+import { PhraseBand } from "@/components/site/phrase-band"
 import { ProjectGallery } from "@/components/site/project-gallery"
 import { TILE, type TileName } from "@/components/site/site-config"
 import { TechIcon } from "@/components/site/tech-icon"
@@ -277,6 +278,7 @@ export default async function HomePage() {
       <main id="main">
         {/* -------------------------------------------------------------- Hero */}
         <header className="sp-wrap-narrow sp-hero">
+          <PhraseBand />
           <div className="sp-hero-row">
             <div
               className="sp-avatar sp-magnetic"

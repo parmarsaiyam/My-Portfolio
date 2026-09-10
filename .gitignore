@@ -22,6 +22,16 @@ yarn-error.log*
 # Design tool export (the hand-written system doc, DESIGN.md, is tracked)
 Design.md
 
+# macOS
+.DS_Store
+
+# Claude Design exports. The canvas field they seeded now lives in
+# components/site/substrate-*.tsx; re-import from the Design project if the
+# scenes ever need reworking.
+/_ds/
+*.dc.html
+support.js
+
 # vercel
 .vercel
 

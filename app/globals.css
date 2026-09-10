@@ -7,9 +7,12 @@
    ========================================================================== */
 /* --- Dark (default) ------------------------------------------------------ */
 :root {
-  --bg: #0a0a0b;
-  --card: #111114;
-  --card2: #17171b;
+  /* The Substrate ground. Dark mode is a flat, near-black field — the ambient
+     colour wash that used to sit on top of it (aurora + orbs) is off here, and
+     the canvas field carries the depth instead. See §7. */
+  --bg: #07080a;
+  --card: #101013;
+  --card2: #161619;
   --chip: rgba(255, 255, 255, .055);
   --rule: rgba(255, 255, 255, .075);
   --ink: #fafafa;
@@ -69,6 +72,11 @@
   --halo-opacity: .45;
   --aura-opacity: .48;
   --grain-opacity: .028;
+  /* The canvas field gets its own dial rather than sharing the orbs'. Its
+     alphas are authored against a dark ground already, so putting it through
+     `--orb-opacity` as well reduced it twice and it read as nothing at all.
+     Dark-theme only — the field is never mounted in light. */
+  --substrate-opacity: .92;
 
   /* Per-route accent. The shell sets this from its variant, and eyebrows,
      section rules and ghost buttons pick it up — the controlled variation
@@ -374,6 +382,147 @@ a:hover {
   animation: orb3 54s ease-in-out infinite;
 }
 
+/* Dark mode is a flat ground, not a wash. The aurora sweep and the orbs are
+   the two layers that tinted it teal-and-violet; both are light-theme-only
+   now, where the canvas field is off and the page would otherwise be bare
+   white. Dark gets the ground plus the field, which is the pairing the
+   Substrate design specifies. */
+:root:not([data-theme="light"]) .sp-aurora,
+:root:not([data-theme="light"]) .sp-orbs {
+  display: none;
+}
+
+/* The canvas is the dark theme's ambient layer and is not rendered at all in
+   light — see `substrate-mount.tsx`, which never loads the chunk there. This
+   rule is the belt-and-braces half: if a repaint ever lands between the theme
+   flipping and the component unmounting, nothing shows. */
+:root[data-theme="light"] .sp-substrate {
+  display: none;
+}
+
+/* The Substrate canvas field — one scene per route, drawn over the orbs and
+   under the grain. See `components/site/substrate-field.tsx`.
+
+   It arrives after first paint, so it fades in rather than appearing: the
+   opacity transition is armed by `data-ready`, which the field sets on the
+   frame it first draws. Before that it is a zero-opacity, zero-cost element.
+
+   No `will-change` and no transform: a canvas the size of the viewport is
+   already its own layer, and promoting it a second time only costs memory. */
+.sp-substrate {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .9s ease;
+}
+
+.sp-substrate[data-ready="true"] { opacity: var(--substrate-opacity); }
+
+/* ==========================================================================
+   The hero phrase marks — see `components/site/phrase-band.tsx`
+   ========================================================================== */
+
+/* Full-bleed inside the hero so the labels can sit against the viewport edge
+   rather than the content column's. `.sp-shell` clips overflow-x, so the 100vw
+   break-out cannot introduce a horizontal scrollbar.
+
+   Selected as a child of `.sp-hero` on purpose: `.sp-hero > *` sets every
+   direct child to `width: 100%`, and at equal specificity that rule wins on
+   order and pins the band back to the content column. */
+.sp-hero > .sp-band {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 100vw;
+  transform: translateX(-50%);
+  z-index: 0;
+  /* The container must never sit between a reader and the hero's buttons. */
+  pointer-events: none;
+}
+
+.sp-band-item {
+  position: absolute;
+  display: block;
+  /* Opts back in for the hover; the labels are small and far from the copy. */
+  pointer-events: auto;
+  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 10px;
+  line-height: 1.65;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--faint);
+  opacity: .55;
+  /* Colour, opacity and a transform only — nothing here reflows as the
+     highlight moves from one label to the next. */
+  transition: color .5s ease, opacity .5s ease, transform .5s ease;
+}
+
+.sp-band-word { display: block; }
+
+/* The rule under each mark. `currentColor` means it lights with the label
+   instead of needing a second set of state rules. */
+.sp-band-item::after {
+  content: "";
+  display: block;
+  width: 26px;
+  height: 1px;
+  margin-top: 9px;
+  background: currentColor;
+  opacity: .6;
+  transition: width .45s ease;
+}
+
+.sp-band-item[data-lit] {
+  color: var(--page-accent, var(--accent));
+  opacity: 1;
+}
+
+/* Hover reads as the highlight arriving early: the same lit colour, a small
+   push away from the edge, and the rule drawing itself out. Gated so a tap
+   never leaves a label stuck lit. */
+@media (hover: hover) {
+  .sp-band-item:hover {
+    color: var(--page-accent, var(--accent));
+    opacity: 1;
+    transform: translateX(3px);
+  }
+
+  .sp-band-item:hover::after { width: 48px; }
+}
+
+/* Three down each side. The verticals keep the corner pairs clear of the
+   centred hero copy, which is what leaves room for them at all. */
+.sp-band-0 { top: 11%; left: var(--band-inset); }
+.sp-band-1 { top: 78%; left: var(--band-inset); }
+.sp-band-2 { top: 12%; right: var(--band-inset); }
+.sp-band-3 { top: 79%; right: var(--band-inset); }
+.sp-band-4 { top: 45%; left: var(--band-inset); }
+.sp-band-5 { top: 45%; right: var(--band-inset); }
+
+:root { --band-inset: clamp(20px, 3vw, 56px); }
+
+/* The mid-height pair sits directly beside the hero copy, so it needs the
+   widest margins. Below 1600px only the four corners remain. */
+@media (max-width: 1599px) {
+  .sp-band-4, .sp-band-5 { display: none; }
+}
+
+/* Below this the margins beside a 1120px hero are too narrow to hold a label
+   without crowding the copy, so the marks go entirely rather than shrink into
+   something unreadable. */
+@media (max-width: 1279px) {
+  .sp-hero > .sp-band { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sp-band-item, .sp-band-item::after { transition: none; }
+}
+
 .sp-content { position: relative; z-index: 1; }
 
 .sp-wrap {
@@ -393,6 +542,8 @@ a:hover {
 .sp-hero {
   display: flex;
   align-items: center;
+  /* Positioning context for the phrase marks in its margins. */
+  position: relative;
   min-height: calc(100svh - 70px);
   padding-top: clamp(44px, 5.5vw, 79px);
   padding-bottom: clamp(53px, 6.6vw, 97px);
@@ -1656,6 +1807,9 @@ a.sp-channel:hover > i:last-child { transform: translate(3px, -3px); }
 
 @media (prefers-reduced-motion: reduce) {
   .sp-aurora, .sp-grain { animation: none; }
+  /* The field paints its one static frame and stops; the reveal would be the
+     only thing still moving, so it resolves instantly instead. */
+  .sp-substrate { transition: none; }
   .sp-hero-title { animation: none; }
   .sp-btn-primary::after, .sp-send::after { display: none; }
   .sp-social:hover { transform: none; }
@@ -1769,6 +1923,11 @@ a.sp-channel:hover > i:last-child { transform: translate(3px, -3px); }
      visible on a phone. Grain and aurora go; the orbs stay but blur less. */
   .sp-grain, .sp-aurora { display: none; }
   .sp-orb-1, .sp-orb-2, .sp-orb-3, .sp-orb-tl, .sp-orb-br { filter: blur(48px); }
+  /* The field is the layer that replaces the aurora's texture on a phone, so
+     it stays — but it sits further back, because on a small screen the copy is
+     never more than a thumb's width from it. Its own cost is already cut in
+     the component: fewer elements, half the frame rate, capped DPR. */
+  .sp-substrate[data-ready="true"] { opacity: calc(var(--substrate-opacity) * .72); }
 }
 
 @media (max-width: 640px) {
@@ -2055,6 +2214,24 @@ a.sp-channel:hover > i:last-child { transform: translate(3px, -3px); }
    as fit-content, so this box grew to the 42rem max-width of the paragraphs
    inside it and dragged the whole page out to 672px on a phone. */
 .sp-hero-copy { min-width: 0; width: 100%; flex: 1; }
+
+/* The hero block sits ~50px left of the page's centre, and the cause is air,
+   not alignment. The copy column stretches to the full container, but nothing
+   inside it does: `.sp-hero-lead` caps at 40rem and is the widest thing there,
+   so at 1920 the column carried ~280px of trailing nothing and the container
+   centred *that box* rather than the ink in it.
+
+   Capping the column at the same 40rem its own content already obeys, then
+   centring the row, puts the block's optical centre on the page's. Every other
+   element in the copy — title, badges, buttons — renders narrower than 40rem
+   at every width, so nothing rewraps; this only removes air.
+
+   Horizontal state only: stacked, the row is already centred and the
+   `width: 100%` above is load-bearing. */
+@media (min-width: 1024px) {
+  .sp-hero-row { justify-content: center; }
+  .sp-hero-copy { max-width: 40rem; }
+}
 
 .sp-hero-badges {
   display: flex;
